@@ -1,0 +1,17 @@
+{
+  "name": "vilsun-erp-netlify",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pg": "^8.13.1",
+    "serverless-http": "^3.2.0",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5"
+  },
+  "scripts": {
+    "seed:admin": "node scripts/create-admin.js"
+  }
+}
