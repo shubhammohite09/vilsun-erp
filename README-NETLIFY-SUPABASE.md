@@ -1,47 +1,62 @@
-# Vilsun ERP — Netlify + Supabase deployment
+# Vilsun ERP — direct Netlify + Supabase deployment
 
-This version keeps the existing React/Vite frontend and Express API routes, but runs the API as a Netlify Function. The API connects to Supabase PostgreSQL using a server-side connection string. No separate Express hosting service is needed.
+This project deploys the React/Vite frontend and Express API together. The API runs as a Netlify Function and connects to Supabase PostgreSQL. No separate API host or GitHub repository is required.
 
-## 1. Create the Supabase database
+## 1. Supabase database
+1. In Supabase, open **SQL Editor → New query**.
+2. Run the complete `backend/schema.supabase.sql` once.
+3. Use the Supabase **Session pooler** connection URI. Keep the password private. The connection URI belongs only in Netlify environment variables and your local root `.env` file.
 
-1. Create a Supabase project.
-2. Open **SQL Editor → New query**.
-3. Paste and run all of `backend/schema.supabase.sql`.
-4. In **Project Settings → Database**, copy the PostgreSQL connection URI. Prefer the Supabase Session Pooler URI if the direct database host is not reachable from your environment. Keep the password private.
+## 2. Netlify environment variables
+In Netlify → **vilsun-erp** → **Site configuration → Environment variables**, set:
+- `SUPABASE_DB_URL`: your Session Pooler PostgreSQL URI (the `postgresql://...` URI, normally port `5432` for Session mode).
+- `JWT_SECRET`: a long random secret (at least 32 characters).
 
-## 2. Create the first administrator
+Do not use a `VITE_` prefix. Never put either value in frontend files.
 
-On your computer, create a root `.env` file (same folder as this README) using `.env.example` as a template. Add:
+## 3. Deploy directly from Windows PowerShell
+1. Extract this ZIP.
+2. Open PowerShell in the extracted `vilsun-erp-main` folder.
+3. Install Netlify CLI if needed: `npm install -g netlify-cli`
+4. Link the folder to the existing site: `netlify link` and select **vilsun-erp**.
+5. Deploy: `netlify deploy --build --prod`
 
-- `SUPABASE_DB_URL` — the Supabase PostgreSQL URI
-- `JWT_SECRET` — a long random secret (at least 32 random characters)
-- `ADMIN_USER` — desired first admin username
-- `ADMIN_PASS` — a strong first admin password (at least 12 characters)
+The build settings are in `netlify.toml`. The frontend is published from `frontend/dist`; `/api/*` requests are routed to `netlify/functions/api.js`.
 
-Install root dependencies and run `npm run seed:admin` once. Do not commit `.env`.
+## 4. Verify after deployment
+Open `https://vilsun-erp.netlify.app/api/health`. A successful response is:
+`{"ok":true,"database":"connected"}`
 
-## 3. Deploy to Netlify
+Then test the admin login. If the health endpoint fails, check the latest Netlify Function logs and confirm the two environment variables are set for the **Production** deploy context.
 
-1. Push the project to a private GitHub repository. Do not include `.env` files or `node_modules`.
-2. In Netlify choose **Add new site → Import an existing project** and select the repository.
-3. Build settings are defined in `netlify.toml`: publish directory `frontend/dist`; build command `npm --prefix frontend ci && npm --prefix frontend run build`.
-4. In Netlify **Site configuration → Environment variables**, add `SUPABASE_DB_URL` and `JWT_SECRET`. Add `SITE_URL` only if you later configure a strict CORS allowlist.
-5. Deploy the site.
+## 5. Create or update the admin login
+Create a root `.env` file from `.env.example` only on your own computer. Set `SUPABASE_DB_URL`, `JWT_SECRET`, `ADMIN_USER`, and `ADMIN_PASS`. Do not send this file to anyone or include it in the ZIP. Run:
+`npm run seed:admin`
 
-The frontend calls `/api`; `netlify.toml` rewrites those requests to the `api` Netlify Function.
+The seed script safely creates the admin or updates the existing admin password hash for the username specified by `ADMIN_USER`.
 
-## 4. Important security notes
+## Security
+- `.env` is excluded from the ZIP and ignored by Git.
+- Database credentials and JWT secret stay server-side; never place them in `frontend/.env` or any `VITE_*` variable.
+- Rotate any database password or JWT secret that has been exposed.
+- Test core ERP workflows before entering production business data.
 
-- Never put the Supabase database password, Supabase `service_role` key, or JWT secret in any `VITE_*` variable. Vite variables are public in the browser bundle.
-- The API uses a private PostgreSQL connection from the Netlify Function. Do not expose database credentials to the browser.
-- The SQL schema does not enable RLS because all database access is intended to pass through the private function. Do not add direct browser database access without designing and testing RLS policies.
-- Rotate any database/JWT/admin credentials that were present in the previously shared ZIP.
-- Netlify Functions have execution limits and database connection limits. The code uses a small PostgreSQL pool to reduce connection pressure.
 
-## 5. Local development
+## 6. IRIS IRP sandbox integration (configuration preparation)
+This project now includes an admin-only configuration check:
+- `GET /api/iris/config-status` (requires the VILSUN admin bearer token)
+- It reports whether required IRIS sandbox variables are present. It never returns credential values.
+- This check is **not** an IRIS authentication test and does not generate an IRN.
 
-For the API locally, install root dependencies and create root `.env` with the same server-side values. Start the API with a local function emulator or adapt the app to listen locally. For the frontend, `cd frontend && npm ci && npm run dev`.
+In Netlify → Site configuration → Environment variables, add:
+- `IRIS_ENV` = `sandbox`
+- `IRIS_BASE_URL` = exact base URL copied from IRIS → Sandbox → Sandbox Settings → Sandbox End Point
+- `IRIS_CLIENT_ID` and `IRIS_CLIENT_SECRET` = Sandbox credentials
+- `IRIS_GSTIN` = the dummy Test GSTIN created in Sandbox
+- `IRIS_IRP_USERNAME` and `IRIS_IRP_PASSWORD` = IRP credentials created for that dummy GSTIN (not the IRIS portal sign-in)
+- `IRIS_PUBLIC_KEY` = the sandbox API public key provided by IRIS for request encryption
 
-## Compatibility note
+Do not put these values in frontend files, VITE_ variables, source control, or chat.
+After saving variables, trigger a new Netlify deploy.
 
-The legacy API used MySQL SQL syntax. `backend/pg-compat.js` translates the SQL patterns used by this project to PostgreSQL. This is a compatibility bridge, not a substitute for testing against a real Supabase project. Test login, invoices, payments, attendance, wages, parties, enquiries, and material stock after deployment before using production data.
+**Important:** The IRIS core authentication contract requires encrypting the taxpayer password and AppKey using the correct environment-specific public key. IRIS states that the public key is provided to API partners and differs by environment. This ZIP intentionally does not guess that key or the encryption payload. Before enabling the live authentication / IRN routes, obtain the current Sandbox public key and the current authentication sample/request contract from IRIS Developer Console / Swagger or IRIS API support. Do not switch `IRIS_ENV` to production until IRIS has approved production access and issued production credentials.

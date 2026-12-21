@@ -2,8 +2,26 @@
 const { Pool, types } = require('pg');
 // Match the number behavior the old mysql2 pool exposed to the ERP calculations.
 types.setTypeParser(20, value => Number.parseInt(value, 10)); // int8 / COUNT / BIGINT
+types.setTypeParser(1082, value => value); // DATE stays 'YYYY-MM-DD' (no timezone shift)
 types.setTypeParser(1700, value => Number.parseFloat(value)); // numeric / decimal
-const pool = new Pool({ connectionString: process.env.SUPABASE_DB_URL, ssl: { rejectUnauthorized: false }, max: 3 });
+const connectionString = process.env.SUPABASE_DB_URL;
+if (!connectionString) throw new Error('Missing SUPABASE_DB_URL environment variable');
+let parsed;
+try { parsed = new URL(connectionString); }
+catch { throw new Error('SUPABASE_DB_URL is not a valid PostgreSQL connection URL'); }
+if (!['postgres:', 'postgresql:'].includes(parsed.protocol)) {
+  throw new Error('SUPABASE_DB_URL must use the postgres:// or postgresql:// protocol');
+}
+const pool = new Pool({
+  connectionString,
+  ssl: process.env.PGSSL === 'off' ? false : { rejectUnauthorized: false },
+  max: 3,
+  connectionTimeoutMillis: 10000,
+  idleTimeoutMillis: 30000
+});
+
+// CURRENT_DATE should follow India time, not UTC.
+pool.on('connect', client => client.query("SET TIME ZONE 'Asia/Kolkata'").catch(() => {}));
 
 function splitArgs(s) {
   const out=[]; let start=0, depth=0, quote=null;
@@ -12,12 +30,14 @@ function splitArgs(s) {
   out.push(s.slice(start).trim()); return out;
 }
 function rewriteIf(sql) {
-  let at=sql.toUpperCase().indexOf('IF(');
+  // whole word only: NULLIF( and DATEDIFF( must not be mistaken for IF(
+  const next=(from)=>{const re=/\bIF\(/gi;re.lastIndex=from;const m=re.exec(sql);return m?m.index:-1};
+  let at=next(0);
   while(at!==-1){ let i=at+3,depth=0,quote=null,end=-1;
     for(;i<sql.length;i++){const c=sql[i];if(quote){if(c===quote&&sql[i-1]!== '\\')quote=null;continue;}if(c==="'"){quote=c;continue;}if(c==='(')depth++;else if(c===')'){if(depth===0){end=i;break;}depth--;}}
     if(end<0)break; const args=splitArgs(sql.slice(at+3,end)); if(args.length!==3)break;
     const replacement=`(CASE WHEN ${args[0]} THEN ${args[1]} ELSE ${args[2]} END)`;
-    sql=sql.slice(0,at)+replacement+sql.slice(end+1); at=sql.toUpperCase().indexOf('IF(',at+replacement.length);
+    sql=sql.slice(0,at)+replacement+sql.slice(end+1); at=next(at+replacement.length);
   }
   return sql;
 }

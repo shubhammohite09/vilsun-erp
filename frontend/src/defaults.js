@@ -14,7 +14,10 @@ LIABILITY = IN CASE OF DELAY, LOSS OR SHORT DELIVERY OF MATERIAL OR DAMAGE, PILF
 FORCE MAJEURE IS HEREIN DEFINED AS ANY CAUSE WHICH IS BEYOND OUR CONTROL AND WHICH COULD NOT BE FORESEEN OR WHICH SUBSTANTIALLY AFFECTS THE PERFORMANCE OF THE CONTRACT SUCH AS: ACTS OF GOD, NATURAL PHENOMENON, INCLUDING BUT NOT LIMITED TO FLOOD, EARTHQUAKE, TYPHOON & EPIDEMIC ACTS OF GOVERNMENT, DOMESTIC OR FOREIGN, INCLUDING BUT NOT LIMITED TO DECLARED OR UNDECLARED WAR, PRIORITIES, EMBARGOES, QUARANTINES, POWER CUTS, STRIKES, LOCKOUTS, SABOTAGES, RIOTS AND ACTS OF WORKMEN INCLUDING THOSE OF OUR SUB-CONTRACTOR'S WORKMEN AND TERRORIST ACTION. IF THE WORK GETS DELAYED DUE TO FORCE MAJEURE CONDITIONS SUITABLE EXTENSION OF TIME SHALL BE GRANTED TO US ENABLING US TO COMPLETE THE WORK.`;
 export const DECL="We declare that this invoice shows the actual price of the goods\ndescribed and that all particulars are true and correct.";
 export const GSTNOTE='GST 18% & TRANSPORT EXTRA.';
-export const UOMS=['NOS','MTR','EACH','SET','KG','LOT'];
+export const UOMS=['NOS','PCS','KG','GM','TON','MTR','MM','FT','SQFT','SQM','LTR','ML','SET','PAIR','BOX','PKT','ROLL','BUNDLE','SHEET','DOZEN','HRS','JOB','EACH','LOT'];
+export const CATEGORIES=['Mild Steel','Stainless Steel','Aluminium','Copper','Brass','Cast Iron','Plastic / PVC','Cable / Wire','Electrical parts','Mechanical parts','Hardware','Paint & consumables','Tools','Job work / Service','Other'];
 export const POSITIONS={office:['Director / Partner','Accounts Manager','Accountant','HR Executive','Sales Executive','Purchase Officer','Design Engineer','Draftsman','Project Engineer','Store Keeper','Office Assistant'],factory:['Production Head','Supervisor','Welder','Fitter','Machine Operator','Painter','Gas Cutter','Grinder','Electrician','Helper','Driver']};
 export const QBANK=[['ACCOUNT NAME','VILSUN AUTOMATION INDIA LLP'],['NAME OF BANK','RBL BANK'],['ACCOUNT TYPE','CURRENT A/C'],['ACCOUNT NUMBER','409561065813'],['IFSC CODE','RATN0000052'],['BRANCH NAME','CHINCHWAD BRANCH'],['BRANCH ADDRESS','CHINCHWAD STATION ROAD'],['CITY POSTAL CODE','411019']];
 export const SIGNATORY='DHANANJAY VILAS VEDPATHAK';
+
+export const DEPARTMENTS=['Management','Accounts','Purchase','Sales','Design','Production','Fabrication','Stores','HR','Maintenance'];
