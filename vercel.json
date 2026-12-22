@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "functions": {
+    "api/[...path].js": { "runtime": "nodejs22.x" }
+  },
+  "buildCommand": "npm ci --no-audit --no-fund && npm --prefix frontend ci --no-audit --no-fund && npm run build",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

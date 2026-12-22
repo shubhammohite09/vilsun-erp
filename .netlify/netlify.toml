@@ -1,0 +1,55 @@
+functionsDirectory = "C:\\Users\\Shubham\\OneDrive\\Desktop\\deployerp\\netlify\\functions"
+functionsDirectoryOrigin = "config-v1"
+redirectsOrigin = "config"
+plugins = []
+headers = []
+
+[build]
+publish = "C:\\Users\\Shubham\\OneDrive\\Desktop\\deployerp\\frontend\\dist"
+publishOrigin = "config"
+commandOrigin = "config"
+command = "npm install --no-audit --no-fund && npm --prefix frontend ci && npm --prefix frontend run build"
+functions = "C:\\Users\\Shubham\\OneDrive\\Desktop\\deployerp\\netlify\\functions"
+
+[build.environment]
+
+[build.processing]
+
+[build.processing.css]
+
+[build.processing.html]
+
+[build.processing.images]
+
+[build.processing.js]
+
+[build.services]
+
+[functions]
+
+[functions."*"]
+node_bundler = "esbuild"
+
+[[redirects]]
+from = "/api/*"
+to = "/.netlify/functions/api/api/:splat"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]
+
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]
