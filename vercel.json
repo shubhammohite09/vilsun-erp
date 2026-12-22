@@ -3,11 +3,6 @@
   "buildCommand": "npm run build",
   "outputDirectory": "frontend/dist",
   "framework": null,
-  "functions": {
-    "api/[...path].js": {
-      "maxDuration": 10
-    }
-  },
   "rewrites": [
     {
       "source": "/((?!api/).*)",
