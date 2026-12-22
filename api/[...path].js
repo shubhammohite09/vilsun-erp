@@ -1,4 +1,5 @@
-// Vercel serverless entry point for the existing Express ERP API.
+// Vercel catch-all serverless entry point for the Express ERP API.
+const serverless = require('serverless-http');
 const app = require('../backend/server');
 
-module.exports = app;
+module.exports = serverless(app);
