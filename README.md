@@ -9,3 +9,8 @@ The deployment-ready Netlify + Supabase version is documented in [README-NETLIFY
 - Supabase PostgreSQL schema: `backend/schema.supabase.sql`
 
 Do not use the legacy MySQL schema in `backend/schema.sql` for the Supabase project.
+
+
+## Deploy on Vercel with Supabase
+
+For the Vercel deployment, follow **[README-VERCEL-SUPABASE.md](README-VERCEL-SUPABASE.md)** and run **[SUPABASE-SETUP.sql](SUPABASE-SETUP.sql)** in the Supabase SQL Editor. The legacy `backend/schema.sql` is MySQL-only and must not be used for Supabase.
