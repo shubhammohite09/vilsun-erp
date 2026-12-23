@@ -364,3 +364,100 @@ main{width:100%;padding:13px 13px 24px}
 .global-search-trigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .global-search-trigger kbd{display:none}
 }
+
+
+/* Cross-module Vilsun reference treatment: Sales, Purchase, Accounts, GST, HR, Payroll, Inventory and Reports */
+:root{
+ --module-canvas:#f3f4fc;--module-card:#fff;--module-border:#e7eaf3;
+ --module-ink:#11152c;--module-muted:#747d91;--module-red:#d71935;
+ --module-shadow:0 3px 16px rgba(28,39,77,.045);
+}
+body{background:var(--module-canvas)}
+.shell,main{background:var(--module-canvas)}
+/* All module page headings share the reference hierarchy */
+main .ph{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:3px 0 15px;margin:0 0 18px;border-bottom:1px solid #e6e9f2}
+main .ph h1{font-size:clamp(21px,2vw,27px);font-weight:780;letter-spacing:-.045em;color:var(--module-ink)}
+main .ph h1:before{height:25px;width:4px;border-radius:8px;background:var(--module-red)}
+main .ph .row{gap:8px}
+main .card,main section.card{background:var(--module-card);border:1px solid var(--module-border)!important;border-radius:15px!important;box-shadow:var(--module-shadow)!important;padding:18px}
+main .ch{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+main .ch h3{font-size:14px;font-weight:720;color:#171c31;letter-spacing:-.025em}
+main .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:13px;margin:0 0 17px}
+main .kpi{position:relative;min-width:0;background:#fff;border:1px solid var(--module-border)!important;border-radius:14px!important;padding:16px 17px;box-shadow:var(--module-shadow)!important;display:flex;flex-direction:column;gap:5px}
+main .kpi:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 4px 4px 0;background:#dfe5ef}
+main .kpi.good:before{background:#20a36b}main .kpi.bad:before{background:#d71935}main .kpi.warn:before{background:#ed9b24}
+main .kpi>span,main .kpi>small{font-size:11px;color:var(--module-muted);font-weight:600}
+main .kpi>b{font-size:clamp(19px,1.8vw,24px);line-height:1.2;color:#151a2e;font-weight:780;letter-spacing:-.04em}
+main .kpi.good>b{color:#15935d}main .kpi.bad>b{color:#d71935}
+main .tabs{display:flex;gap:5px;width:max-content;max-width:100%;overflow:auto;padding:4px;margin:0 0 15px;border:1px solid #e7eaf2;border-radius:11px;background:#edf0f8}
+main .tabs button{border:0;border-radius:8px;background:transparent;padding:9px 14px;color:#697287;font-size:12px;font-weight:650;white-space:nowrap}
+main .tabs button.on{background:#fff;color:#c71932;box-shadow:0 2px 7px rgba(31,42,78,.08)}
+/* Tables retain their existing data and actions; only presentation changes */
+main .tw{width:100%;max-width:100%;overflow:auto;border:1px solid #e9ecf3;border-radius:11px;background:#fff}
+main .tw table{width:100%;min-width:680px;border-collapse:separate;border-spacing:0}
+main .tw th{position:sticky;top:0;background:#f7f8fc;color:#788196;border-bottom:1px solid #e9ecf3;padding:12px 11px;font-size:10px;letter-spacing:.055em;font-weight:750;text-transform:uppercase}
+main .tw td{padding:12px 11px;border-bottom:1px solid #f0f2f7;color:#343b4d;font-size:12px;vertical-align:middle}
+main .tw tbody tr:last-child td{border-bottom:0}
+main .tw tbody tr:hover td{background:#fbfcff}
+main .tw td small{display:block;margin-top:3px;color:#8991a3;font-size:10px}
+main .tw a:not(.btn){color:#c71932;font-weight:650}
+main .filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+main .filters input{flex:1 1 230px;min-width:180px}
+main .filters select{flex:0 1 190px;min-width:140px}
+main input,main select,main textarea{min-height:41px;border:1px solid #e3e7f0;border-radius:10px;background:#fff;color:#252b3d;font-size:12px}
+main label{display:flex;flex-direction:column;gap:6px;color:#626c80;font-size:11px;font-weight:650}
+main .fg,main .form-grid{gap:13px}
+main .btn,main button.btn{min-height:38px;padding:9px 15px;border-radius:10px;background:#d71935;color:#fff;border:1px solid #d71935;font-size:11px;font-weight:700;box-shadow:0 3px 8px rgba(215,25,53,.11)}
+main .btn.blue{background:#2879e8;border-color:#2879e8}
+main .btn.green{background:#15935d;border-color:#15935d}
+main .btn.ghost,main .btn.secondary{background:#fff;color:#525d72;border:1px solid #e2e6ef;box-shadow:none}
+main .ab{border-radius:8px;font-size:10px}
+main .tag{display:inline-flex;align-items:center;min-height:22px;padding:3px 9px;border-radius:99px;font-size:10px;font-weight:700}
+main .tag.good{background:#e5f7ee;color:#138653}
+main .tag.bad{background:#fff0f2;color:#cf1f3b}
+main .tag.warn{background:#fff5e5;color:#b97712}
+/* Forms, attendance and financial ledgers */
+main .att{padding:12px 2px;border-bottom:1px solid #edf0f5;gap:12px}
+main .att:last-child{border-bottom:0}
+main .li{padding:12px 2px;border-bottom:1px solid #edf0f5}
+main .li b{color:#1b2134;font-size:13px}
+main .li small{color:#858ea0;font-size:10px}
+main .seg{background:#eff2f8;border:1px solid #e6eaf2;border-radius:10px;padding:4px}
+main .seg button{border-radius:8px}
+main .paper{background:#fff;border:1px solid #e7eaf1;border-radius:14px;box-shadow:var(--module-shadow);padding:18px}
+main .totstrip{background:#fff;border:1px solid #e7eaf1;border-radius:13px;padding:15px 17px;box-shadow:var(--module-shadow);margin-bottom:16px}
+main .totstrip b{color:#151a2e}
+main .gstmore{margin-top:8px;padding:10px 12px;border:1px solid #e9ecf3;border-radius:10px;background:#fafbfe}
+main .gstmore summary{color:#bd1e35;font-size:11px;font-weight:700;cursor:pointer}
+main .gstinfo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}
+main .gstinfo>div{padding:9px;background:#fff;border:1px solid #edf0f5;border-radius:8px}
+main .gstinfo dt{font-size:10px;color:#858ea0}main .gstinfo dd{margin:4px 0 0;font-size:11px;color:#252b3d;font-weight:650}
+main .hint{display:block;margin-top:5px}
+main .modalbg>div{border:1px solid #e8ebf2!important;border-radius:15px!important;box-shadow:0 20px 70px rgba(20,29,58,.18)!important}
+main .err{padding:9px 12px;border-radius:9px;background:#fff0f2}
+main .muted{color:#818a9d}
+main .row{row-gap:8px}
+/* Module-specific visual polish without changing workflows */
+main .tabs+ .kpis{margin-top:12px}
+main .v-empty,main .empty,main .muted.empty{padding:18px;text-align:center;color:#8a93a5}
+main .tw table .acts{white-space:nowrap}
+main .filters+.tw{margin-top:5px}
+@media(max-width:900px){
+ main .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ main .card{padding:15px}
+}
+@media(max-width:620px){
+ main .ph{align-items:flex-start;gap:10px;padding-bottom:12px}
+ main .ph h1{font-size:20px}
+ main .ph .row{width:100%}
+ main .ph .row .btn{flex:1}
+ main .card{padding:12px;border-radius:11px!important}
+ main .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ main .kpi{padding:12px}
+ main .kpi>b{font-size:17px}
+ main .filters{align-items:stretch}
+ main .filters input,main .filters select{flex:1 1 100%;width:100%}
+ main .fg,main .form-grid{grid-template-columns:minmax(0,1fr)}
+ main .gstinfo{grid-template-columns:minmax(0,1fr)}
+ main .paper{padding:10px;overflow-x:auto}
+}
