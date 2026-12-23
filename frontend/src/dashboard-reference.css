@@ -44,3 +44,80 @@ body{background:#f4f6ff}
 @media(max-width:1120px){.premium-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-main-grid{grid-template-columns:1.4fr 1fr}.dash-main-grid .dash-sales{grid-column:1/2;grid-row:1}.dash-main-grid>.card:nth-of-type(1){grid-column:2/3;grid-row:1}.dash-main-grid>.card:nth-of-type(2){grid-column:1/2;grid-row:2}.dash-pending{grid-column:1/2;grid-row:3}.dash-performance{grid-column:2/3;grid-row:2}.dash-finance{grid-column:2/3;grid-row:3}}
 @media(max-width:760px){.dash-topline{margin-bottom:14px}.dash-search-hint{min-width:0;flex:1;height:42px}.dash-topmeta{gap:10px}.dash-topmeta>span:not(.dash-date){display:none}.dash-date{font-size:10px;padding:9px}.dash-hero{min-height:90px;padding:4px 0;gap:12px}.dash-brandmark{width:54px;height:54px;font-size:37px}.dash-hero p{font-size:13px}.hero-orbit{display:none}.premium-kpis{gap:9px}.premium-kpi{min-height:110px;grid-template-columns:40px 1fr;column-gap:9px;padding:12px!important}.premium-kpi .kpi-icon{width:40px;height:40px;font-size:22px}.dash-main-grid{display:flex;flex-direction:column;gap:0}.dash-main-grid>*{width:100%}.dash-footstats{gap:8px}.foot-divider{display:none}}
 @media(max-width:430px){.premium-kpis{grid-template-columns:1fr 1fr}.premium-kpi>b{font-size:17px!important}.premium-kpi .kpi-label{font-size:10px!important}.dash-hero h1{font-size:19px}.dash-brandmark{width:46px;height:46px;font-size:32px}}
+
+
+/* Cohesive full-app Vilsun premium light system */
+:root{--red:#d71935;--org:#e9a13a;--ink:#171c2b;--mut:#727b8d;--line:#e7eaf1;--bg:#f4f6ff}
+body{background:#f4f6ff;color:#171c2b}
+.shell{min-height:100vh;background:#f4f6ff}
+.side{width:210px;background:#edf0fb;color:#171c2b;padding:16px 10px 14px;border-right:1px solid #e3e7f2;box-shadow:none}
+.brand{min-height:58px;padding:0 8px 15px;border-bottom:1px solid #e1e5f0;gap:9px}
+.brand img{width:42px;height:42px;object-fit:contain;object-position:center;border-radius:0;background:transparent}
+.brand b{font-size:18px;letter-spacing:-.04em;color:#c91830}.brand small{display:none}
+.side-navigation{min-height:0;display:flex;flex-direction:column;flex:1}
+.side nav a{display:flex;align-items:center;gap:12px;color:#1d2432;padding:11px 12px;border-radius:11px;font-size:13px;font-weight:600;transition:background .15s,color .15s}
+.side nav a:hover{background:#e4e8f5;color:#c91830}
+.side nav a.active{background:#fbe5e9;color:#c91830;box-shadow:inset 4px 0 #d71935}
+.side nav a.active .nav-icon{color:#c91830}
+.nav-icon{width:20px;height:20px;display:grid;place-items:center;flex-shrink:0;color:#30394a}
+.nav-icon svg{width:20px;height:20px}
+.navgrp h4{margin:14px 10px 5px;color:#8a91a2;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.nav-pinned{padding:6px 0 10px;border-bottom:1px solid #e1e5f0;margin-bottom:8px}
+.nav-pinned .nav-chat-link{min-height:44px}
+.nav-chat-link .badge{margin-left:auto;min-width:23px;height:23px;display:grid;place-items:center;padding:0;border-radius:50%;background:#d71935;color:#fff;font-size:11px}
+.nav-scroll{overflow:auto;min-height:0;flex:1}
+.me{border-top:1px solid #dfe4ef;padding:14px 8px 0;color:#202638}
+.me small{color:#81899a}.me button{background:transparent;color:#30394a;border:1px solid #d9dfeb;border-radius:9px;padding:8px;cursor:pointer}
+main{flex:1;min-width:0;max-width:none;width:calc(100% - 210px);padding:20px 24px 28px}
+.topbar{align-items:center;justify-content:flex-start;gap:14px;margin-bottom:22px;min-height:48px}
+.topbar .burger{margin:0 auto 0 0}
+.global-search-trigger{width:min(520px,60vw);height:48px;border-radius:16px;padding:0 18px;font-size:13px;box-shadow:0 3px 14px #27365a0b;border-color:#e7eaf2}
+.global-search-trigger:hover{border-color:#d4dbea;background:#fff;box-shadow:0 5px 18px #27365a12}
+.global-search-trigger:focus-visible{outline:3px solid #d7193526;outline-offset:2px}
+.bell{margin-left:auto}
+.bell>.btn{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:0}
+.bell>.btn:before{content:"♧";font-size:21px;color:#293244}
+.bell>.btn .badge{position:absolute;top:-5px;right:-5px;font-size:10px}
+.ph h1{font-size:25px;letter-spacing:-.04em}
+.card{border-radius:16px!important;border:1px solid #e7eaf1!important;box-shadow:0 3px 14px #27365a0b!important}
+.btn{border-radius:10px;box-shadow:0 3px 8px #d7193518}
+.btn.ghost{box-shadow:none}
+input,select,textarea{border-radius:10px;border-color:#e2e6ee;padding:10px 12px}
+input:focus,select:focus,textarea:focus{outline:3px solid #d719351a;border-color:#d71935}
+table th{background:#f8f9fc;color:#737c8e;font-weight:700}
+table td{color:#343c4d}
+.ab{border-radius:9px}
+.dashboard-v2{max-width:none}
+.dash-main-grid .line-sales{grid-column:1/2;grid-row:1}
+.line-sales .bsvg{max-height:250px}
+.dash-main-grid>.card:nth-of-type(1){grid-column:2/3;grid-row:1}
+.dash-main-grid>.card:nth-of-type(2){grid-column:3/4;grid-row:1}
+.dash-pending{grid-column:1/2;grid-row:2}
+.dash-performance{grid-column:2/3;grid-row:2}
+.dash-finance{grid-column:3/4;grid-row:2}
+.chat{height:calc(100vh - 190px);min-height:500px;border:1px solid #e7eaf1;border-radius:17px;box-shadow:0 3px 14px #27365a0b;background:#fff;grid-template-columns:285px minmax(0,1fr)}
+.chat aside{padding:14px;border-right:1px solid #e9ecf3;background:#fff}
+.chat aside>input{border-radius:12px;background:#f7f8fc;border:1px solid #edf0f5}
+.chat h4{margin:17px 7px 7px;color:#939aaa;font-size:10px;letter-spacing:.1em}
+.croom{padding:10px 9px;border-radius:13px;gap:11px;transition:background .15s}
+.croom:hover{background:#f6f7fb}
+.croom.on{background:#fdecef;color:#bd172e}
+.croom .av{border:2px solid #fff;box-shadow:0 1px 4px #1111}
+.croom b{font-size:12.5px}.croom small{font-size:10.5px;color:#9299a8;margin-top:3px}
+.room{background:#fff}
+.room header{padding:13px 17px;border-bottom:1px solid #edf0f5}
+.room header b{font-size:14px;color:#1b2231}.room header small{font-size:11px;color:#8a92a2;margin-top:3px}
+.room header input{border-radius:99px;background:#f7f8fb;border:1px solid #edf0f4;font-size:11px}
+.msgs{background:#f6f7fb;padding:22px 24px;gap:9px}
+.daysep{background:#fff;border:1px solid #e9ecf2;padding:5px 13px;color:#8790a1}
+.msg{border:1px solid #edf0f4;border-radius:15px 15px 15px 5px;padding:10px 13px;box-shadow:0 2px 5px #1a25400a;background:#fff}
+.msg.mine{background:#fce8ec;border-color:#f8d9df;border-radius:15px 15px 5px 15px}
+.msg p{font-size:12.5px;line-height:1.55;color:#252c3a}
+.meta-line{font-size:10px;color:#939aaa}
+.compose{padding:13px 16px;border-top:1px solid #edf0f5;gap:9px;background:#fff}
+.compose textarea{min-height:42px;max-height:110px;border-radius:14px;background:#f7f8fb;border-color:#e9edf3;padding:11px 13px}
+.compose>button[type=button]{width:40px;height:40px;border-radius:50%;border-color:#edf0f5;color:#697386}
+.compose>.btn{height:40px;padding:0 19px}
+.compose-info{background:#fff7f8;border-top:1px solid #f5e0e4}
+@media(max-width:900px){.side{width:210px}main{width:calc(100% - 210px);padding:16px}.dash-main-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:760px){.side{width:230px}main{width:100%;padding:13px}.topbar{margin-bottom:14px}.global-search-trigger{width:min(100%,480px)}.chat{height:calc(100vh - 160px);min-height:440px;grid-template-columns:1fr}.chat:not(.has) aside{display:block}.chat.has aside{display:none}.chat.has .backbtn{display:inline-block}.room header input{display:none}.msgs{padding:14px}.dash-main-grid{display:flex;flex-direction:column}}
