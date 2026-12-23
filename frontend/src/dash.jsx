@@ -3,12 +3,12 @@ import{api,inr,dmy}from'./lib.js';import{Card,Err,short,useLoad,BrandedLoader}fr
 const GO={billed:['/invoices','Open invoices'],received:['/invoices','View payments'],outstanding:['/invoices','Collect payments'],purchases:['/purchase','View purchases']};
 const K=({l,v,s,c,to,icon,trend})=><Link to={to} className={'kpi premium-kpi '+(c||'')}><span className="kpi-icon">{icon}</span><span className="kpi-label">{l}</span><b>{v}</b><small>{s}</small>{trend&&<em>{trend}</em>}</Link>;
 const money=(v)=>inr(v||0);
+function LineSales({data,right}){const W=620,H=235,L=48,T=18,B=32,vals=data.map(x=>x.v[0]||0),max=Math.max(1,...vals),step=max/4,pts=vals.map((v,i)=>[L+(data.length<2?0:i*(W-L-18)/(data.length-1)),T+(H-T-B)*(1-v/max)]),path=pts.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' '),area=path+' L'+pts.at(-1)[0]+','+(H-B)+' L'+pts[0][0]+','+(H-B)+' Z';return <section className="card chart line-sales"><div className="ch"><h3>▥ &nbsp;Sales overview</h3>{right}</div><svg viewBox={'0 0 '+W+' '+H} className="bsvg" role="img" aria-label="Monthly billed sales trend">{[0,1,2,3,4].map(i=>{const y=T+(H-T-B)*i/4;return <g key={i}><line x1={L} x2={W-12} y1={y} y2={y} stroke="#edf0f5"/><text x={L-9} y={y+4} textAnchor="end" className="ax">{short(max*(4-i)/4)}</text></g>})}<defs><linearGradient id="salesArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#e31b35" stopOpacity=".2"/><stop offset="100%" stopColor="#e31b35" stopOpacity="0"/></linearGradient></defs><path d={area} fill="url(#salesArea)"/><path d={path} fill="none" stroke="#df1932" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>{pts.map((p,i)=><g key={i}><circle cx={p[0]} cy={p[1]} r="4.5" fill="#df1932" stroke="#fff" strokeWidth="2"/><text x={p[0]} y={H-8} textAnchor="middle" className="ax">{data[i].l}</text></g>)}</svg></section>}
 export function Dashboard({u}){const[d,,e]=useLoad(()=>api('/dashboard'),[]),[n,setN]=useState(6);if(e)return<Err e={e}/>;if(!d)return<BrandedLoader message="Loading dashboard data..."/>;
  const mb=Object.fromEntries(d.monthly_billed.map(x=>[x.m,x.v])),ps=d.payment_status,pres=t=>d.present_today.find(x=>x.type===t)?.v||0,tot=t=>d.staff_count.find(x=>x.type===t)?.v||0,sum=ps.paid+ps.pending+ps.overdue;
  const isAdmin=u?.role==='admin',months=lastMonths(n).map(m=>({l:mon(m),v:[mb[m]||0]}));
  const today=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  return<div className="dashboard-v2">
-  <div className="dash-topline"><div className="dash-search-hint">⌕ <span>Search anything...</span><kbd>Ctrl + K</kbd></div><div className="dash-topmeta"><span>◷</span><span>☼</span><span className="dash-date">▣ &nbsp;{today}</span></div></div>
   <section className="dash-hero"><div className="dash-brandmark">V</div><div><h1>Good {new Date().getHours()<12?'Morning':new Date().getHours()<17?'Afternoon':'Evening'}, {u?.name?.split(' ')[0]||'there'}! <span>👋</span></h1><p>Here’s what’s happening with your business today.</p><small>{isAdmin?'Your business overview':'Your accounts overview'} · Live figures from your ERP records</small></div><div className="hero-orbit" aria-hidden="true"><span>V</span></div></section>
   <div className="kpis premium-kpis">
    <K l="Total billed" v={money(d.billed)} s="All recorded invoices" to="/details/billed" icon="↗"/>
@@ -17,7 +17,7 @@ export function Dashboard({u}){const[d,,e]=useLoad(()=>api('/dashboard'),[]),[n,
    <K l="Outstanding" v={money(d.outstanding)} s="Balance yet to collect" c="bad" to="/details/outstanding" icon="◷"/>
   </div>
   <div className="dash-main-grid">
-   <div className="dash-sales"><BarChart title="Sales overview" names={['Billed']} colors={['#d71935']} data={months} right={<select className="mini" value={n} onChange={x=>setN(+x.target.value)}><option value={6}>6 months</option><option value={12}>12 months</option></select>}/></div>
+   <div className="dash-sales"><LineSales data={months} right={<select className="mini" value={n} onChange={x=>setN(+x.target.value)}><option value={6}>6 months</option><option value={12}>12 months</option></select>}/></div>
    <Card t="Quick actions"><div className="quick-actions">
     <Link to="/new/invoice"><i className="qa-red">＋</i><span>Create invoice</span></Link>
     <Link to="/parties"><i className="qa-blue">♙</i><span>Add customer</span></Link>
