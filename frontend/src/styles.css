@@ -321,3 +321,46 @@ form,.form-grid,.fg{min-width:0}
 @media(max-width:620px){main{padding:14px 11px 26px}.ph{align-items:flex-start;padding-bottom:12px;margin-bottom:15px}.ph h1{font-size:20px}.ph h1:before{height:21px}.card{padding:12px;margin-bottom:12px;border-radius:10px}.ch{align-items:flex-start}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:11px;border-radius:10px}.kpi>b{font-size:18px}.fg,.form-grid{grid-template-columns:minmax(0,1fr);gap:10px}.tabs{margin-left:-2px;margin-right:-2px}.tabs button{padding:9px 11px}.tw{border-radius:8px}.tw table{min-width:640px}.modalbg{padding:8px}.modalbg>div{width:100%!important;max-height:92dvh;overflow:auto}.ph .btn,.ph button{max-width:100%}input,select,textarea{font-size:16px;min-height:42px}}
 @media(min-width:621px) and (max-width:1050px){.fg,.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tw table{min-width:700px}}
 @media(prefers-reduced-motion:reduce){.btn,button,input,select,textarea{transition:none!important}}
+
+/* Vilsun ERP reference theme */
+:root{--vilsun-red:#d90f1f;--vilsun-blue:#1e6feb;--vilsun-green:#17a05d;--vilsun-orange:#f57c00;--vilsun-purple:#7c3aed;--vilsun-ink:#0d0f2b;--vilsun-canvas:#f3f4fc}
+html,body,#root{min-height:100%;background:var(--vilsun-canvas)}
+body{font-family:Inter,"Plus Jakarta Sans",system-ui,sans-serif;color:var(--vilsun-ink)}
+.shell{background:var(--vilsun-canvas)}
+.side{width:218px;min-width:218px;background:#fff;border-right:1px solid #e9eaf3;padding:18px 12px 14px;box-shadow:5px 0 24px rgba(30,38,75,.025)}
+.brand{min-height:62px;padding:0 10px 17px;margin-bottom:12px;gap:11px;border-bottom:1px solid #eff0f6}
+.brand img{width:39px;height:39px;object-fit:contain}
+.brand b{font-size:19px;letter-spacing:-.055em;color:var(--vilsun-ink);font-weight:800}
+.brand small{display:block;margin-top:2px;font-size:9px;letter-spacing:.13em;color:#9298aa}
+.side nav a{min-height:42px;padding:10px 12px;margin:2px 0;border-radius:10px;color:#5e667a;font-size:12.5px;font-weight:650}
+.side nav a:hover{background:#f7f7fb;color:var(--vilsun-red)}
+.side nav a.active{background:#fff0f2;color:var(--vilsun-red);box-shadow:inset 3px 0 var(--vilsun-red)}
+.nav-icon{color:currentColor}
+.nav-pinned{border:0;padding:0 0 9px;margin:0 0 7px;border-bottom:1px solid #f0f1f6}
+.nav-chat-link .badge{background:var(--vilsun-red)}
+.me{border-top:1px solid #eff0f6}
+.me button{background:#fff;border:1px solid #eceef4;color:#697185}
+main{width:calc(100% - 218px);padding:20px 28px 34px;max-width:none}
+.topbar{display:flex;align-items:center;gap:12px;min-height:50px;margin-bottom:23px}
+.global-search-trigger{width:min(510px,52vw);height:46px;display:flex;align-items:center;gap:11px;padding:0 15px;border:1px solid #e8eaf2;border-radius:12px;background:#fff;color:#7e8598;box-shadow:0 3px 12px rgba(22,31,64,.035);text-align:left}
+.global-search-trigger span{font-size:12px;color:#7c8498}
+.global-search-trigger kbd{margin-left:auto;padding:4px 7px;border:1px solid #eceef4;border-radius:6px;background:#f8f9fc;color:#9299aa;font-size:10px}
+.ph h1{color:var(--vilsun-ink);font-weight:800}
+.card{background:#fff;border:1px solid #e9eaf2!important;border-radius:14px!important;box-shadow:0 4px 18px rgba(31,40,82,.035)!important}
+.btn{background:var(--vilsun-red);background-image:none;border-radius:9px}
+.btn.blue{background:var(--vilsun-blue)}
+input,select,textarea{border:1px solid #e7e9f1;background:#fff;border-radius:9px}
+input:focus,select:focus,textarea:focus{outline:3px solid #d90f1f17;border-color:#d90f1f}
+table th{background:#f8f9fd;color:#7e8599}
+table td{border-color:#f0f1f6}
+@media(max-width:900px){.side{width:218px;min-width:218px}main{width:calc(100% - 218px);padding:18px}}
+@media(max-width:760px){
+.side{position:fixed;z-index:80;left:0;top:0;bottom:0;height:100dvh;width:260px;min-width:260px;transform:translateX(-105%);transition:transform .2s ease;box-shadow:15px 0 40px rgba(20,25,55,.12)}
+.side.open{transform:translateX(0)}
+main{width:100%;padding:13px 13px 24px}
+.topbar{gap:8px;margin-bottom:17px}
+.topbar .burger{display:flex;align-items:center;gap:5px;border:1px solid #e8eaf2;border-radius:10px;background:#fff;padding:10px;color:#515a70}
+.global-search-trigger{width:auto;min-width:0;flex:1;height:42px;padding:0 10px}
+.global-search-trigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.global-search-trigger kbd{display:none}
+}
