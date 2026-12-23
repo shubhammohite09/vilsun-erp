@@ -264,3 +264,16 @@ table th{padding:12px 10px;background:#fafbfc}table td{padding:12px 10px}table t
 @media(max-width:900px){.side{width:252px;position:fixed;left:0;top:0;bottom:0;height:100dvh;z-index:100;transform:translateX(-105%);transition:transform .22s ease;box-shadow:none}.side.open{transform:translateX(0);box-shadow:16px 0 50px rgba(0,0,0,.14)}.burger{display:inline-flex;align-items:center;gap:7px;margin:0;border:1px solid #e8ebf0;background:#fff;border-radius:9px;padding:9px 11px;color:#505a69}.burger .lucide{width:17px;height:17px}.topbar-title{display:none}main{padding:18px 16px 32px}.global-search-trigger{flex:1;width:auto}}
 @media(max-width:600px){.topbar{gap:8px;margin-bottom:20px}.global-search-trigger{min-width:0}.global-search-trigger>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.global-search-trigger kbd{display:none}.search-overlay{padding:8vh 10px 12px}.search-dialog{border-radius:13px}.card{padding:14px;border-radius:11px}.ph{align-items:flex-start}.ph h1{font-size:21px}.kpis{gap:9px}.kpi{padding:12px}.kpi b{font-size:19px}.fg{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Sidebar navigation: tinted rail, fixed Chat shortcut, independent menu scrolling */
+.side{background:#f0f3f8!important;border-right:1px solid #e3e8f0!important}
+.side .brand{flex:0 0 auto}
+.side-navigation{display:flex!important;flex:1 1 auto;min-height:0;flex-direction:column;overflow:hidden!important;gap:0!important}
+.nav-pinned{position:sticky;top:0;z-index:2;flex:0 0 auto;padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid #dfe5ed;background:#f0f3f8}
+.nav-pinned .nav-chat-link{background:#fff!important;border:1px solid #e0e6ef;box-shadow:0 2px 7px rgba(37,49,70,.055);color:#344054!important;font-weight:650}
+.nav-pinned .nav-chat-link.active{background:#fff0eb!important;border-color:#f3d3c9;color:#bd432d!important}
+.nav-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c9d1dc transparent;padding:0 2px 14px 0}
+.nav-scroll::-webkit-scrollbar{width:5px}.nav-scroll::-webkit-scrollbar-thumb{background:#c9d1dc;border-radius:8px}
+.nav-scroll .navgrp{margin-bottom:17px}.nav-scroll .navgrp h4{color:#818b9b}
+.side .me{flex:0 0 auto;background:#f0f3f8}
+@media(max-width:900px){.side-navigation{height:auto}}
