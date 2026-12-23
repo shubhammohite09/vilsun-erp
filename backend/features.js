@@ -5,6 +5,16 @@ const INLINE=/^(image\/(png|jpe?g|webp|gif)|application\/pdf)$/;
 
 const iris=require('./iris');
 module.exports=function features(app,{db,auth,wrap,fail,today,GST,DATE,remember}){
+ // Flat API aliases avoid Vercel nested-function NOT_FOUND for chat message URLs.
+ app.use((req,res,next)=>{
+  const u=new URL(req.url,'http://localhost');
+  if(u.pathname==='/api/chat-direct')u.pathname='/api/chat/direct';
+  else if(u.pathname==='/api/chat-messages'){
+   const id=u.searchParams.get('room');
+   if(/^\\d+$/.test(id||'')){u.pathname='/api/chat/'+id+'/messages';u.searchParams.delete('room')}
+  }else if(/^\\/api\\/chat-message\\/\\d+$/.test(u.pathname))u.pathname=u.pathname.replace('/api/chat-message/','/api/chat/messages/');
+  req.url=u.pathname+u.search;next();
+ });
  const q=async(sql,p)=>(await db.pool.query(sql,p)).rows,one=async(sql,p)=>(await q(sql,p))[0];
  const r2=x=>Math.round(x*100)/100,r3=x=>Math.round(x*1000)/1000,text=(v,n)=>String(v||'').trim().slice(0,n)||null;
  const BUY=['admin','accounts','production'],ALL=['admin','accounts','hr','supervisor','production'];
