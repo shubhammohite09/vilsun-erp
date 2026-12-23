@@ -15,10 +15,7 @@ if (!['postgres:', 'postgresql:'].includes(parsed.protocol)) {
 const pool = new Pool({
   connectionString,
   ssl: process.env.PGSSL === 'off' ? false : { rejectUnauthorized: false },
-  // Set the session timezone during PostgreSQL connection startup. Running
-  // client.query() from Pool's "connect" event races the first application
-  // query on that client and triggers pg's "client.query() already executing"
-  // warning; startup options avoid that race entirely.
+  // Set the timezone at connection startup; do not race the first query.
   options: '-c timezone=Asia/Kolkata',
   max: 3,
   connectionTimeoutMillis: 10000,
@@ -27,7 +24,7 @@ const pool = new Pool({
 
 function splitArgs(s) {
   const out=[]; let start=0, depth=0, quote=null;
-  for(let i=0;i<s.length;i++) { const c=s[i]; if(quote){ if(c===quote && s[i-1]!=='\\\\') quote=null; continue; }
+  for(let i=0;i<s.length;i++) { const c=s[i]; if(quote){ if(c===quote && s[i-1]!=='\\') quote=null; continue; }
     if(c==="'"||c=='"'){quote=c;continue;} if(c==='(')depth++; else if(c===')')depth--; else if(c===','&&depth===0){out.push(s.slice(start,i).trim());start=i+1;} }
   out.push(s.slice(start).trim()); return out;
 }
@@ -36,7 +33,7 @@ function rewriteIf(sql) {
   const next=(from)=>{const re=/\\bIF\\(/gi;re.lastIndex=from;const m=re.exec(sql);return m?m.index:-1};
   let at=next(0);
   while(at!==-1){ let i=at+3,depth=0,quote=null,end=-1;
-    for(;i<sql.length;i++){const c=sql[i];if(quote){if(c===quote&&sql[i-1]!== '\\\\')quote=null;continue;}if(c==="'"){quote=c;continue;}if(c==='(')depth++;else if(c===')'){if(depth===0){end=i;break;}depth--;}}
+    for(;i<sql.length;i++){const c=sql[i];if(quote){if(c===quote&&sql[i-1]!== '\\')quote=null;continue;}if(c==="'"){quote=c;continue;}if(c==='(')depth++;else if(c===')'){if(depth===0){end=i;break;}depth--;}}
     if(end<0)break; const args=splitArgs(sql.slice(at+3,end)); if(args.length!==3)break;
     const replacement=`(CASE WHEN ${args[0]} THEN ${args[1]} ELSE ${args[2]} END)`;
     sql=sql.slice(0,at)+replacement+sql.slice(end+1); at=next(at+replacement.length);
