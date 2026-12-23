@@ -277,3 +277,47 @@ table th{padding:12px 10px;background:#fafbfc}table td{padding:12px 10px}table t
 .nav-scroll .navgrp{margin-bottom:17px}.nav-scroll .navgrp h4{color:#818b9b}
 .side .me{flex:0 0 auto;background:#f0f3f8}
 @media(max-width:900px){.side-navigation{height:auto}}
+
+/* Vilsun ERP module-wide design tokens and responsive component system */
+:root{--erp-bg:#f7f8fa;--erp-panel:#fff;--erp-rail:#eef2f8;--erp-border:#e8ecf2;--erp-text:#252b36;--erp-muted:#778191;--erp-accent:#c92b32;--erp-accent-soft:#fff1ef;--erp-radius:12px;--erp-shadow:0 2px 12px rgba(26,39,61,.045)}
+body{background:var(--erp-bg);color:var(--erp-text)}
+main{min-width:0;overflow-x:hidden}
+main>*{min-width:0}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 20px;padding:0 0 15px;border-bottom:1px solid var(--erp-border)}
+.ph h1{display:flex;align-items:center;gap:10px;margin:0;font-size:clamp(20px,2vw,26px);font-weight:700;letter-spacing:-.035em;color:var(--erp-text)}
+.ph h1:before{content:"";display:inline-block;width:4px;height:24px;border-radius:5px;background:var(--erp-accent)}
+.ph .btn,.ph button{white-space:nowrap}
+.card,.kpi,.panel,.box-card{background:var(--erp-panel);border:1px solid var(--erp-border);border-radius:var(--erp-radius);box-shadow:var(--erp-shadow)}
+.card{padding:18px;margin-bottom:16px}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ch h3{margin:0;color:#303846;font-size:14px;font-weight:650;letter-spacing:-.01em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:18px}
+.kpi{min-width:0;padding:16px;border-left:1px solid var(--erp-border);border-top:1px solid var(--erp-border);border-right:1px solid var(--erp-border);border-bottom:1px solid var(--erp-border);border-radius:12px;box-shadow:var(--erp-shadow)}
+.kpi>span,.kpi>small{color:var(--erp-muted);font-size:12px}.kpi>b{display:block;margin:7px 0;font-size:clamp(19px,2vw,25px);font-weight:700;color:var(--erp-text);overflow-wrap:anywhere}.kpi em{font-size:11px;font-style:normal;color:var(--erp-accent)}
+.tabs{display:flex;align-items:center;gap:5px;max-width:100%;overflow-x:auto;padding:4px;margin:0 0 16px;background:#eef1f5;border-radius:10px;scrollbar-width:thin}
+.tabs button{flex:0 0 auto;border:0;border-radius:8px;background:transparent;color:#687384;padding:9px 13px;font-size:12px;font-weight:600;white-space:nowrap}
+.tabs button.on{background:#fff;color:#303846;box-shadow:0 1px 4px #18223012}
+.tw{width:100%;max-width:100%;overflow:auto;border:1px solid var(--erp-border);border-radius:10px;background:#fff;overscroll-behavior-x:contain}
+.tw table{width:100%;min-width:680px;border-collapse:separate;border-spacing:0}
+table{font-variant-numeric:tabular-nums}
+table th{position:sticky;top:0;z-index:1;background:#f7f8fa;color:#697486;font-size:10px;font-weight:700;letter-spacing:.045em;text-transform:uppercase;border-bottom:1px solid var(--erp-border);white-space:nowrap}
+table td{color:#3e4654;font-size:12px;border-bottom:1px solid #eff1f4;vertical-align:middle}
+table tbody tr:last-child td{border-bottom:0}
+table tbody tr:hover td{background:#fbfcfe}
+input,select,textarea{max-width:100%;background:#fff;color:#303846;border:1px solid #dfe4eb;border-radius:9px;padding:9px 11px;font:inherit;font-size:13px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:#d68b8d!important;box-shadow:0 0 0 3px rgba(201,43,50,.08)!important;outline:0}
+label{color:#596475;font-size:12px;font-weight:600}
+form,.form-grid,.fg{min-width:0}
+.fg,.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.btn,button.btn{min-height:36px;border-radius:9px;font-size:12px;font-weight:650;transition:background .15s,border-color .15s,transform .15s}
+.btn:active,button:active{transform:translateY(1px)}
+.btn.ghost,.btn.secondary{background:#fff;border:1px solid #e2e6ed;color:#515c6c;box-shadow:none}
+.tag,.pill{border-radius:999px;font-size:10px;font-weight:650;letter-spacing:.01em}
+.modalbg{padding:16px;overflow-y:auto}
+.modalbg>div{max-width:min(720px,100%);border-radius:15px}
+.err,.ferr{font-size:12px}
+.badge{font-size:10px}
+@media(max-width:900px){main{padding:18px 16px 30px}.card{padding:15px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){main{padding:14px 11px 26px}.ph{align-items:flex-start;padding-bottom:12px;margin-bottom:15px}.ph h1{font-size:20px}.ph h1:before{height:21px}.card{padding:12px;margin-bottom:12px;border-radius:10px}.ch{align-items:flex-start}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:11px;border-radius:10px}.kpi>b{font-size:18px}.fg,.form-grid{grid-template-columns:minmax(0,1fr);gap:10px}.tabs{margin-left:-2px;margin-right:-2px}.tabs button{padding:9px 11px}.tw{border-radius:8px}.tw table{min-width:640px}.modalbg{padding:8px}.modalbg>div{width:100%!important;max-height:92dvh;overflow:auto}.ph .btn,.ph button{max-width:100%}input,select,textarea{font-size:16px;min-height:42px}}
+@media(min-width:621px) and (max-width:1050px){.fg,.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tw table{min-width:700px}}
+@media(prefers-reduced-motion:reduce){.btn,button,input,select,textarea{transition:none!important}}
