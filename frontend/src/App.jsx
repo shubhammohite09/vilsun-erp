@@ -4,12 +4,33 @@ import{api,inr,today,dmy}from'./lib.js';import Doc from'./Doc.jsx';import{Card,E
 
 const EVERY=['admin','accounts','hr','supervisor','production'];
 const ACC=['admin','accounts'];
-const MENU=[[null,[['/dashboard','Dashboard',ACC],['/chat','Chat',EVERY],['/approvals','Approvals',['admin']]]],
+const MENU=[[null,[['/chat','Chat',EVERY],['/dashboard','Dashboard',ACC],['/approvals','Approvals',['admin']]]],
  ['Sales',[['/quotations','Quotations',ACC],['/invoices','Invoices',ACC],['/parties','Customers & suppliers',ACC],['/enquiries','Enquiries',ACC]]],
  ['Purchase',[['/purchase','Purchase',['admin','production','accounts']]]],
  ['Accounts',[['/receivable','Receivable',ACC],['/payable','Payable',ACC],['/purchase-report','Purchase report',ACC],['/gst','GST report',ACC]]],
  ['HR & Payroll',[['/attendance','Attendance',['admin','hr','supervisor','production']],['/wages','Wages & payments',EVERY],['/staff','Staff & workers',['admin','hr']],['/departments','Departments',['admin','accounts','hr']]]],
  ['Admin',[['/users','Logins & roles',['admin']],['/activity','Activity log',['admin']]]]];
+const NAV_ICON_PATHS={
+'/chat':'M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z',
+'/dashboard':'M3 3h8v8H3z M13 3h8v5h-8z M13 10h8v11h-8z M3 13h8v8H3z',
+'/approvals':'M9 12l2 2 4-4 M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z',
+'/quotations':'M6 3h9l4 4v14H6z M15 3v5h5 M9 12h7 M9 16h7',
+'/invoices':'M5 3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2z M9 10h6 M9 14h6',
+'/parties':'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8',
+'/enquiries':'M3 5h18v14H3z M3 7l9 6 9-6',
+'/purchase':'M12 3 21 8 12 13 3 8z M3 8v9l9 5 9-5V8 M12 13v9',
+'/receivable':'M3 5h18v15H3z M3 9h18 M16 14h.01',
+'/payable':'M3 10l9-7 9 7 M4 10h16 M6 10v9 M10 10v9 M14 10v9 M18 10v9 M3 21h18',
+'/purchase-report':'M3 3v18h18 M7 14v3 M12 9v8 M17 5v12',
+'/gst':'M5 3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2z M9 10h6 M9 14h6',
+'/attendance':'M12 8v5l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
+'/wages':'M6 3h12 M6 8h12 M6 3c8 0 8 10 0 10h1l8 8',
+'/staff':'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 8v6 M17 11h6',
+'/departments':'M3 21h18 M5 21V7l7-4 7 4v14 M9 10h.01 M15 10h.01 M9 14h.01 M15 14h.01',
+'/users':'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z M9 12l2 2 4-4',
+'/activity':'M22 12h-4l-3 9L9 3l-3 9H2'
+};
+function NavIcon({path}){return <svg className="nav-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={NAV_ICON_PATHS[path]||NAV_ICON_PATHS['/quotations']}/></svg>}
 const home=r=>r==='production'?'/purchase':r==='supervisor'||r==='hr'?'/attendance':'/dashboard';
 
 export default function App(){const[u,setU]=useState(()=>JSON.parse(localStorage.getItem('u')||'null'));
@@ -27,9 +48,9 @@ function Shell({u,out}){const[open,setOpen]=useState(false),[starting,setStartin
  const[badge,setBadge]=useState({});useEffect(()=>{const f=()=>{if(!document.hidden)api('/badges').then(setBadge).catch(()=>{})};f();const t=setInterval(f,30000);addEventListener('vilsun:badges',f);return()=>{clearInterval(t);removeEventListener('vilsun:badges',f)}},[]);
  const count={'/chat':badge.chat,'/approvals':badge.approvals};
  return<><div className="shell"><aside className={'side no-print'+(open?' open':'')}><div className="brand"><img src="/logo.jpeg" alt=""/><div><b>VILSUN</b><small>ERP</small></div></div>
-  <nav onClick={()=>setOpen(false)}>{groups.map(([h,l],i)=><div className="navgrp" key={i}>{h&&<h4>{h}</h4>}{l.map(([p,t])=><NavLink key={p} to={p}>{t}{count[p]>0&&<b className="badge">{count[p]}</b>}</NavLink>)}</div>)}</nav>
+  <nav className="screenshot-nav" onClick={()=>setOpen(false)}>{groups.map(([h,l],i)=><div className="navgrp" key={i}>{h&&<h4>{h}</h4>}{l.map(([p,t])=><NavLink key={p} to={p}><NavIcon path={p}/><span>{t}</span>{count[p]>0&&<b className="badge">{count[p]}</b>}</NavLink>)}</div>)}</nav>
   <div className="me"><b>{u.name}</b><small>{ROLE[u.role]}</small><button onClick={out}>Log out</button></div></aside>
-  <main><div className="topbar no-print"><button className="burger" onClick={()=>setOpen(!open)}>☰ Menu</button><Bell/></div>
+  <main><div className="topbar no-print"><button className="burger" onClick={()=>setOpen(!open)}>☰ Menu</button><div className="screenshot-workspace"><span>WORKSPACE</span><b>Vilsun ERP</b></div><Bell/></div>
   <Routes><Route path="/" element={<Navigate to={home(u.role)}/>}/><Route path="/dashboard" element={<Dashboard/>}/>
    <Route path="/quotations" element={<DocList u={u} type="quotation"/>}/><Route path="/invoices" element={<DocList u={u} type="invoice"/>}/>
    <Route path="/new/:type" element={<DocForm/>}/><Route path="/doc/:id" element={<DocView u={u}/>}/>
