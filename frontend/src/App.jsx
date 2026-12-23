@@ -83,7 +83,7 @@ function DocView({u}){const{id}=useParams(),nav=useNavigate();const[d,go,e]=useL
 
 
 function Enquiries(){const[l,go,e]=useLoad(()=>api('/enquiries'),[]);
- return<><div className="ph"><h1>Customer enquiries</h1><button className="btn ghost" onClick={()=>navigator.clipboard.writeText(location.origin+'/enquiry').then(()=>notify('Enquiry form link copied.'))}>Copy public form link</button></div><Err e={e}/>
+ return<><div className="ph"><h1>Customer enquiries</h1><button className="btn ghost" onClick={()=>navigator.clipboard.writeText(location.origin'/enquiry').then(()=>notify('Enquiry form link copied.'))}>Copy public form link</button></div><Err e={e}/>
   {l?.map(x=><Card key={x.id}><div className="ch"><h3>{x.name} {x.company&&<small>· {x.company}</small>}</h3><select value={x.status} onChange={async v=>{await api('/enquiries/'+x.id,{method:'PUT',body:{status:v.target.value}});go()}}><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option></select></div>
    <p>{x.message}</p><small className="muted">{x.phone} {x.email&&'· '+x.email} · {dmy(x.created_at)}</small></Card>)}{l&&!l.length&&<p className="muted">No enquiries yet. Share the public form link with customers.</p>}</>}
 
