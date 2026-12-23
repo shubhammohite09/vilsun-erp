@@ -11,8 +11,8 @@ module.exports=function features(app,{db,auth,wrap,fail,today,GST,DATE,remember}
   if(u.pathname==='/api/chat-direct')u.pathname='/api/chat/direct';
   else if(u.pathname==='/api/chat-messages'){
    const id=u.searchParams.get('room');
-   if(/^\\d+$/.test(id||'')){u.pathname='/api/chat/'+id+'/messages';u.searchParams.delete('room')}
-  }else if(/^\\/api\\/chat-message\\/\\d+$/.test(u.pathname))u.pathname=u.pathname.replace('/api/chat-message/','/api/chat/messages/');
+   if(/^\d+$/.test(id||'')){u.pathname='/api/chat/'+id+'/messages';u.searchParams.delete('room')}
+  }else if(u.pathname.startsWith('/api/chat-message/')&&/^\d+$/.test(u.pathname.slice('/api/chat-message/'.length)))u.pathname=u.pathname.replace('/api/chat-message/','/api/chat/messages/');
   req.url=u.pathname+u.search;next();
  });
  const q=async(sql,p)=>(await db.pool.query(sql,p)).rows,one=async(sql,p)=>(await q(sql,p))[0];
