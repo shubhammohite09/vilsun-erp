@@ -9,7 +9,7 @@ const EMOJI=['👍','🙏','✅','👌','😀','😂','❤️','🎉','⚠️','
 export function Chat({u}){const[list,setList]=useState({groups:[],people:[]}),[cur,setCur]=useState(null),[q,setQ]=useState(''),[e,setE]=useState();
  const load=useCallback(()=>api('/chat').then(r=>{setList(r);setE()}).catch(x=>setE(x.message)),[]);usePoll(load,8000,[]);
  useEffect(()=>{if(!cur&&list.groups[0]&&window.innerWidth>860)setCur({id:list.groups[0].id,name:list.groups[0].name,group:true})},[list]);
- const openPerson=async p=>{const id=p.room?.id||(await api('/chat/direct',{method:'POST',body:{user_id:p.id}})).id;setCur({id,name:p.name,sub:ROLE[p.role]})};
+ const openPerson=async p=>{const id=p.room?.id||(await api('/chat-direct',{method:'POST',body:{user_id:p.id}})).id;setCur({id,name:p.name,sub:ROLE[p.role]})};
  const preview=r=>!r?.created_at?'':r.deleted?'Message deleted':r.body||'📎 '+r.file_name,match=n=>!q||n.toLowerCase().includes(q.toLowerCase());
  const people=[...list.people].sort((a,b)=>String(b.room?.created_at||'').localeCompare(String(a.room?.created_at||'')));
  const row=(k,name,sub,unread,on,click)=><button key={k} className={'croom'+(on?' on':'')} onClick={click}><Avatar name={name}/><span><b>{name}</b><small>{sub}</small></span>{unread>0&&<em className="badge">{unread}</em>}</button>;
@@ -21,12 +21,12 @@ export function Chat({u}){const[list,setList]=useState({groups:[],people:[]}),[c
 
 function Room({room,u,back,changed}){const[data,setData]=useState({messages:[],read:0,seen_at:0}),[text,setText]=useState(''),[file,setFile]=useState(null),[reply,setReply]=useState(null),[edit,setEdit]=useState(null),[find,setFind]=useState(''),[emo,setEmo]=useState(false),[busy,setBusy]=useState(false),[drag,setDrag]=useState(false);
  const box=useRef(),lastId=useRef(0),pickRef=useRef();
- const load=useCallback(()=>api(`/chat/${room.id}/messages`).then(d=>{setData(d);window.dispatchEvent(new Event('vilsun:badges'))}).catch(x=>notify(x.message,true)),[room.id]);usePoll(load,4000,[room.id]);
+ const load=useCallback(()=>api(`/chat-messages?room=${room.id}`).then(d=>{setData(d);window.dispatchEvent(new Event('vilsun:badges'))}).catch(x=>notify(x.message,true)),[room.id]);usePoll(load,4000,[room.id]);
  useEffect(()=>{const last=data.messages.at(-1)?.id||0;if(last!==lastId.current){lastId.current=last;box.current.scrollTop=box.current.scrollHeight;changed()}},[data]);
  const attach=async f=>{if(!f)return;try{setFile(await toUpload(f))}catch(x){notify(x.message,true)}};
  const send=async ev=>{ev?.preventDefault();if(busy||(!text.trim()&&!file))return;setBusy(true);
-  try{if(edit)await api('/chat/messages/'+edit,{method:'PUT',body:{body:text}});else await api(`/chat/${room.id}/messages`,{method:'POST',body:{body:text,file,reply_to:reply?.id}});setText('');setFile(null);setReply(null);setEdit(null);await load()}catch(x){notify(x.message,true)}setBusy(false)};
- const del=async m=>{if(!await ask({title:'Delete this message for everyone?',ok:'Delete',danger:true}))return;await api('/chat/messages/'+m.id,{method:'DELETE'});load()};
+  try{if(edit)await api('/chat-message/'+edit,{method:'PUT',body:{body:text}});else await api(`/chat-messages?room=${room.id}`,{method:'POST',body:{body:text,file,reply_to:reply?.id}});setText('');setFile(null);setReply(null);setEdit(null);await load()}catch(x){notify(x.message,true)}setBusy(false)};
+ const del=async m=>{if(!await ask({title:'Delete this message for everyone?',ok:'Delete',danger:true}))return;await api('/chat-message/'+m.id,{method:'DELETE'});load()};
  const shown=data.messages.filter(m=>!find||(m.body+' '+(m.file_name||'')).toLowerCase().includes(find.toLowerCase()));let prev='';
  return<section className={'room'+(drag?' drag':'')} onDragOver={x=>{x.preventDefault();setDrag(true)}} onDragLeave={()=>setDrag(false)} onDrop={x=>{x.preventDefault();setDrag(false);attach(x.dataTransfer.files[0])}}>
   <header><button className="x backbtn" onClick={back}>←</button><Avatar name={room.name}/><div><b>{room.name}</b><small>{room.group?'Company group':room.sub}</small></div><input placeholder="Search in this chat" value={find} onChange={x=>setFind(x.target.value)}/></header>
