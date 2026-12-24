@@ -126,6 +126,43 @@ const DET={
  quotes:['Open quotations',[['Quotation','number','doc'],['Date','doc_date','date'],['Valid until','due_date','date'],['Customer','customer'],['Total','total','money']],`SELECT d.id,d.number,d.doc_date,d.due_date,${CU} customer,d.total FROM documents d WHERE d.type='quotation' AND d.status='open' ORDER BY d.id DESC`,'total'],
  purchases:['Purchases this month',[['Date','bill_date','date'],['Bill no.','bill_no'],['Supplier','supplier'],['Amount','total','money']],"SELECT id,bill_date,bill_no,supplier,total FROM purchases WHERE kind='bill' AND status='approved' AND DATE_FORMAT(bill_date,'%Y-%m')=DATE_FORMAT(CURDATE(),'%Y-%m') ORDER BY bill_date DESC,id DESC",'total'],
  payables:['To pay to suppliers',[['Date','bill_date','date'],['Bill no.','bill_no'],['Supplier','supplier'],['Due','due_date','date'],['Balance','balance','money']],"SELECT p.id,p.bill_date,p.bill_no,p.supplier,p.due_date,p.total-COALESCE((SELECT SUM(amount) FROM purchase_payments x WHERE x.purchase_id=p.id),0) balance FROM purchases p WHERE p.kind='bill' AND p.status='approved' AND p.legacy_id IS NULL AND p.total>COALESCE((SELECT SUM(amount) FROM purchase_payments x WHERE x.purchase_id=p.id),0) ORDER BY p.due_date",'balance']};
+// ---- party-wise receivable and payable reports
+// Read-only report endpoints. They aggregate existing invoices/bills and payments.
+app.get('/api/reports/:kind',auth(...ACC),wrap(async(q,s)=>{
+ const kind=q.params.kind;
+ if(!['receivable','payable'].includes(kind))fail('Unknown report',404);
+ let rows;
+ if(kind==='receivable'){
+  rows=(await db.query(`SELECT d.id,d.number,COALESCE(NULLIF(d.company,''),d.party_name) party,d.gstin,
+   d.doc_date date,d.due_date,d.total,COALESCE(p.paid,0) paid,
+   d.total-COALESCE(p.paid,0) balance,
+   IF(d.due_date<CURDATE(),GREATEST(d.total-COALESCE(p.paid,0),0),0) overdue,
+   IF(d.due_date<CURDATE(),DATEDIFF(CURDATE(),d.due_date),0) late
+   FROM documents d
+   LEFT JOIN (SELECT document_id,SUM(amount) paid FROM payments GROUP BY document_id) p ON p.document_id=d.id
+   WHERE d.type='invoice' AND d.total-COALESCE(p.paid,0)>0.005
+   ORDER BY party,d.due_date,d.doc_date,d.id`))[0];
+ }else{
+  rows=(await db.query(`SELECT p.id,p.bill_no number,p.supplier party,p.gstin,p.bill_date date,p.due_date,p.total,
+   COALESCE(x.paid,0) paid,p.total-COALESCE(x.paid,0) balance,
+   IF(p.due_date<CURDATE(),GREATEST(p.total-COALESCE(x.paid,0),0),0) overdue,
+   IF(p.due_date<CURDATE(),DATEDIFF(CURDATE(),p.due_date),0) late
+   FROM purchases p
+   LEFT JOIN (SELECT purchase_id,SUM(amount) paid FROM purchase_payments GROUP BY purchase_id) x ON x.purchase_id=p.id
+   WHERE p.kind='bill' AND p.status='approved' AND p.legacy_id IS NULL
+    AND p.total-COALESCE(x.paid,0)>0.005
+   ORDER BY party,p.due_date,p.bill_date,p.id`))[0];
+ }
+ const groups=new Map();
+ for(const r of rows){
+  const party=String(r.party||'Unknown');
+  if(!groups.has(party))groups.set(party,{party,gstin:r.gstin||'',total:0,paid:0,balance:0,overdue:0,items:[]});
+  const g=groups.get(party),item={id:r.id,number:r.number||'',date:r.date,due_date:r.due_date,total:+r.total||0,paid:+r.paid||0,balance:+r.balance||0,late:+r.late||0};
+  g.total+=item.total;g.paid+=item.paid;g.balance+=item.balance;g.overdue+=+r.overdue||0;g.items.push(item);
+ }
+ s.json([...groups.values()].map(g=>({...g,total:r2(g.total),paid:r2(g.paid),balance:r2(g.balance),overdue:r2(g.overdue)})));
+}));
+
 app.get('/api/details/:kind',auth(...ACC),wrap(async(q,s)=>{const d=DET[q.params.kind];if(!d)fail('Unknown report',404);const[rows]=await db.query(d[2]);const money=!!d[3]&&d[1].find(c=>c[1]===d[3])[2]==='money';
  s.json({title:d[0],cols:d[1],rows,total:d[3]?{label:'Total',value:r2(rows.reduce((a,r)=>a+(+r[d[3]]||0),0)),money}:{label:'People / records',value:rows.length}})}));
 
