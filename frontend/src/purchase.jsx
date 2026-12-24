@@ -59,7 +59,7 @@ function parseBillText(text){
   let name,hsn='',qty,unit,rate,amount;
   if(m){name=m[1];hsn=m[2];qty=m[3];unit=m[4];rate=m[5];amount=m[7]}
   else{
-   m=raw.match(new RegExp('^(.+?)\\s+([\\d,]+(?:\\.\\d+)?)\\s*('+unitPattern+')\\s+([\\d,]+(?:\\.\\d+)?)\\s*(?:(?:per)\\s*)?(?:('+unitPattern+')\\s+)?([\\d,]+(?:\\.\\d{1,2})?)  }
+   m=raw.match(new RegExp('^(.+?)\\s+([\\d,]+(?:\\.\\d+)?)\\s*('+unitPattern+')\\s+([\\d,]+(?:\\.\\d+)?)\\s*(?:(?:per)\\s*)?(?:('+unitPattern+')\\s+)?([\\d,]+(?:\\.\\d{1,2})?)$','i'));
   name=name.replace(/^[\d.)-]+\s*/,'').replace(/\s{2,}/g,' ').trim();
   if(name.length<2||/^(total|tax|discount|round off)$/i.test(name))continue;
   const unitMap={NO:'NOS',PC:'PCS',KGS:'KG',GM:'G',L:'LTR',M:'MTR',SQM:'SQMTR',BAGS:'BAG'};
