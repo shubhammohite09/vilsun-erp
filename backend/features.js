@@ -122,6 +122,7 @@ module.exports=function features(app,{db,auth,wrap,fail,today,GST,DATE,remember}
   res.json(out);
  }));
  app.post('/api/migration/import',auth('admin'),wrap(async(req,res)=>{
+  if(process.env.VERCEL_ENV==='preview')fail('Imports are disabled in preview deployments. Review this migration screen first; production imports are enabled only after the approved release.');
   const module=String(req.body?.module||''),rows=req.body?.rows;
   const supported=['parties','staff','quotations','invoices','purchases'];
   if(!supported.includes(module))fail('Choose a supported data type');
