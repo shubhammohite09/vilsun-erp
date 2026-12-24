@@ -130,6 +130,32 @@ const DET={
 // Read-only report endpoints. They aggregate existing invoices/bills and payments.
 app.get('/api/reports/:kind',auth(...ACC),wrap(async(q,s)=>{
  const kind=q.params.kind;
+ if(kind==='purchase'){
+  const from=String(q.query.from||''),to=String(q.query.to||'');
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to)fail('Choose a valid purchase report date range');
+  const [purchases]=(await db.query(`SELECT p.id,p.bill_date,p.bill_no,p.supplier,p.gstin,p.total,p.items,
+    COALESCE((SELECT SUM(x.amount) FROM purchase_payments x WHERE x.purchase_id=p.id),0) paid
+    FROM purchases p WHERE p.kind='bill' AND p.status='approved' AND p.bill_date BETWEEN $1 AND $2
+    ORDER BY p.bill_date DESC,p.id DESC`,[from,to]));
+  const bySupplier=new Map(),byCategory=new Map();let taxable=0,gst=0,total=0;
+  const rows=purchases.map(p=>{
+   const items=Array.isArray(p.items)?p.items:JSON.parse(p.items||'[]');
+   let billTaxable=0,billGst=0;const categories=new Set();
+   for(const it of items){
+    const base=(+it.qty||0)*(+it.rate||0),tax=base*(+it.gst||0)/100,cat=String(it.category||'Other');
+    billTaxable+=base;billGst+=tax;categories.add(cat);
+    const c=byCategory.get(cat)||{name:cat,bills:0,taxable:0,gst:0,total:0};
+    c.taxable+=base;c.gst+=tax;byCategory.set(cat,c);
+   }
+   for(const cat of categories)byCategory.get(cat).bills++;
+   const name=String(p.supplier||'Unknown'),g=bySupplier.get(name)||{name,bills:0,taxable:0,gst:0,total:0};
+   g.bills++;g.taxable+=billTaxable;g.gst+=billGst;g.total+=billTaxable+billGst;bySupplier.set(name,g);
+   taxable+=billTaxable;gst+=billGst;total+=+p.total||0;
+   return {...p,items:items.map(i=>i.name).filter(Boolean).join(', '),taxable:r2(billTaxable),gst:r2(billGst),paid:r2(+p.paid||0)};
+  });
+  const roundGroups=m=>[...m.values()].map(x=>({...x,taxable:r2(x.taxable),gst:r2(x.gst),total:r2(x.total)}));
+  return s.json({rows,totals:{bills:rows.length,taxable:r2(taxable),gst:r2(gst),total:r2(total)},bySupplier:roundGroups(bySupplier),byCategory:roundGroups(byCategory)});
+ }
  if(!['receivable','payable'].includes(kind))fail('Unknown report',404);
  let rows;
  if(kind==='receivable'){
