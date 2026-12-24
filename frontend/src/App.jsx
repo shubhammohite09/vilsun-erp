@@ -37,8 +37,8 @@ export default function App(){const[u,setU]=useState(()=>JSON.parse(localStorage
  return<BrowserRouter><Toasts/><AskHost/><Routes><Route path="/enquiry" element={<Enquiry/>}/><Route path="/login" element={<Login on={setU}/>}/>
   <Route path="/*" element={u?<Shell u={u} out={()=>{localStorage.clear();setU(null)}}/>:<Navigate to="/login"/>}/></Routes></BrowserRouter>}
 
-function Login({on}){const[f,setF]=useState({username:'',password:''}),[e,setE]=useState(),[busy,setBusy]=useState(false);
- const go=async ev=>{ev.preventDefault();if(!f.username.trim()||!f.password)return setE('Enter your username and password');try{setBusy(true);const r=await api('/login',{method:'POST',body:f});localStorage.setItem('t',r.token);localStorage.setItem('u',JSON.stringify(r.user));on(r.user)}catch(x){setE(x.message);setBusy(false)}};
+function Login({on}){const navigate=useNavigate();const[f,setF]=useState({username:'',password:''}),[e,setE]=useState(),[busy,setBusy]=useState(false);
+ const go=async ev=>{ev.preventDefault();if(!f.username.trim()||!f.password)return setE('Enter your username and password');try{setBusy(true);const r=await api('/login',{method:'POST',body:f});if(!r?.token||!r?.user)throw new Error('Login response was incomplete. Please try again.');localStorage.setItem('t',r.token);localStorage.setItem('u',JSON.stringify(r.user));on(r.user);navigate(home(r.user.role),{replace:true})}catch(x){setE(x.message);setBusy(false)}};
  return<div className="login"><form onSubmit={go} className="loginbox"><img src="/logo.jpeg" alt="Vilsun Automation India"/><h2>Sign in to Vilsun ERP</h2>
   <label>Username<input value={f.username} onChange={x=>setF({...f,username:x.target.value})} autoFocus/></label>
   <label>Password<input type="password" value={f.password} onChange={x=>setF({...f,password:x.target.value})}/></label><Err e={e}/>
