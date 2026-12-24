@@ -56,6 +56,15 @@ const buildDoc=async(b,uid,loose)=>{
 app.post('/api/login',wrap(async(q,s)=>{const[[u]]=await db.query('SELECT * FROM users WHERE username=? AND active=1',[q.body.username]);
  if(!u||!bcrypt.compareSync(q.body.password||'',u.password_hash))return s.status(400).json({error:'Wrong username or password'});
  const user={id:u.id,name:u.name,role:u.role};s.json({token:jwt.sign(user,SECRET,{expiresIn:'12h'}),user})}));
+app.post('/api/change-password',auth(),wrap(async(q,s)=>{
+ const b=q.body||{},current=String(b.currentPassword||''),next=String(b.newPassword||'');
+ if(next.length<8)fail('New password must be at least 8 characters');
+ if(next===current)fail('New password must be different from the current password');
+ const[[u]]=await db.query('SELECT password_hash FROM users WHERE id=? AND active=1',[q.user.id]);
+ if(!u||!bcrypt.compareSync(current,u.password_hash))fail('Current password is incorrect',400);
+ await db.query('UPDATE users SET password_hash=? WHERE id=?',[bcrypt.hashSync(next,10),q.user.id]);
+ s.json({ok:1,msg:'Your password has been changed successfully.'});
+}));
 app.get('/api/users',auth(...ADM),wrap(async(q,s)=>s.json((await db.query('SELECT id,name,username,role,active FROM users ORDER BY id'))[0])));
 app.post('/api/users',auth(...ADM),wrap(async(q,s)=>{const b=q.body;if((b.name||'').trim().length<2)fail('Enter the full name');if(!/^[A-Za-z0-9_.]{3,30}$/.test(b.username||''))fail('Username: 3–30 letters, numbers, dot or underscore (no spaces)');if((b.password||'').length<6)fail('Password must be at least 6 characters');if(!ROLES.includes(b.role))fail('Choose a post');
  await db.query('INSERT INTO users SET ?',[{name:b.name.trim(),username:b.username,role:b.role,password_hash:bcrypt.hashSync(b.password,10)}]);s.json({ok:1,msg:`Login “${b.username}” created for ${b.name.trim()}.`})}));
