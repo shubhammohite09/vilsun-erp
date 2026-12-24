@@ -112,3 +112,34 @@ body{background:#f5f6fc;color:#171d2e;font-family:Inter,'Plus Jakarta Sans',syst
 @media(max-width:950px){.shell .side{width:185px;min-width:185px;flex-basis:185px}.shell main{width:calc(100% - 185px);padding:16px}.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-upper,.dash-lower{grid-template-columns:1fr 1fr}.dash-sales{grid-column:1/-1}.dash-activity{grid-column:1/-1}.dash-finance{grid-column:1/-1}}
 @media(max-width:760px){.shell .side{width:264px;min-width:264px;flex-basis:264px}.shell main{width:100%;padding:12px}.topbar{margin-bottom:10px}.top-search{width:auto;flex:1;padding:0 10px}.top-search span{font-size:11px}.top-date{display:none}.top-tools{gap:8px}.dash-hero{height:105px}.dash-hero:before{width:58%}.dash-hero-logo{width:52px;height:52px;font-size:39px}.dash-hero h1{font-size:19px}.dash-hero p{font-size:12px}.dash-upper,.dash-lower{grid-template-columns:1fr}.dash-sales,.dash-activity,.dash-finance{grid-column:auto}.dash-activity-row{display:flex;width:100%}.dash-metric{padding:12px;grid-template-columns:44px 1fr;column-gap:10px;height:120px}.dash-metric-icon{width:43px;height:43px;font-size:19px}.dash-metric-copy span{font-size:11px}.dash-metric-copy b{font-size:17px}.dash-trend{font-size:10px}.dash-panel{padding:13px}.dash-sales{height:auto}.dash-quick{height:auto}.dash-action{height:85px}}
 @media(max-width:390px){.dash-metric{grid-template-columns:36px 1fr;padding:9px;column-gap:8px}.dash-metric-icon{width:36px;height:36px}.dash-metric-copy b{font-size:15px}.dash-metric-copy span{font-size:10px}.dash-hero h1{font-size:17px}}
+
+
+/* Preserve and polish the existing sign-in page; form content and auth flow unchanged */
+.login{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:28px 18px;
+  background:
+    radial-gradient(ellipse at 82% 16%,rgba(222,43,70,.09),transparent 34%),
+    linear-gradient(135deg,#f5f6fc 0%,#fff 55%,#f9edf0 100%);
+}
+.loginbox{
+  width:min(100%,410px);
+  max-width:410px;
+  gap:16px;
+  padding:34px 32px 30px;
+  border:1px solid #e7e9f0;
+  border-radius:20px;
+  background:rgba(255,255,255,.97);
+  box-shadow:0 18px 55px rgba(30,39,65,.10);
+}
+.loginbox img{width:132px;max-height:78px;object-fit:contain;align-self:center}
+.loginbox h2{color:#1b2334;font-size:23px;font-weight:800;letter-spacing:-.5px;margin:2px 0 6px}
+.loginbox label{display:flex;flex-direction:column;gap:7px;color:#394356;font-size:13px;font-weight:650}
+.loginbox input{width:100%;min-height:45px;padding:11px 13px;border:1px solid #dfe3eb;border-radius:10px;background:#fff;color:#20283a;font:inherit;outline:none}
+.loginbox input:focus{border-color:#cb1f3a;box-shadow:0 0 0 3px rgba(203,31,58,.10)}
+.loginbox .btn{min-height:46px;border:0;border-radius:10px;background:#c91431;color:#fff;font-weight:750}
+.loginbox .btn:disabled{opacity:.7}
+.loginbox>a.muted{align-self:center;color:#7b8494;font-size:12px}
+@media(max-width:480px){.loginbox{padding:27px 21px;border-radius:16px}.loginbox h2{font-size:21px}}
