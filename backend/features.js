@@ -8,7 +8,9 @@ module.exports=function features(app,{db,auth,wrap,fail,today,GST,DATE,remember}
  // Flat API aliases avoid Vercel nested-function NOT_FOUND for chat message URLs.
  app.use((req,res,next)=>{
   const u=new URL(req.url,'http://localhost');
-  if(u.pathname==='/api/chat-direct')u.pathname='/api/chat/direct';
+  if(u.pathname==='/api/migration-backup')u.pathname='/api/migration/backup';
+  else if(u.pathname==='/api/migration-import')u.pathname='/api/migration/import';
+  else if(u.pathname==='/api/chat-direct')u.pathname='/api/chat/direct';
   else if(u.pathname==='/api/chat-messages'){
    const id=u.searchParams.get('room');
    if(/^\d+$/.test(id||'')){u.pathname='/api/chat/'+id+'/messages';u.searchParams.delete('room')}
