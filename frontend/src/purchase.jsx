@@ -4,20 +4,48 @@ import{GstinInput}from'./gst.jsx';import{Suggest}from'./suggest.jsx';import{UOMS
 
 const r2=x=>Math.round(x*100)/100;
 function parseBillText(text){
- const lines=text.split(/\r?\n/).map(x=>x.replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean),upper=text.toUpperCase();
+ const lines=text.split(/\r?\n/).map(x=>x.replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+ const upper=text.toUpperCase();
  const gstins=[...new Set(upper.match(/\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/g)||[])];
  const gstin=gstins[0]||'';
- const findDate=line=>{const m=line.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b|\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);if(!m)return'';let y,mo,d;if(m[4]){y=+m[4];mo=+m[5];d=+m[6]}else{d=+m[1];mo=+m[2];y=+m[3];if(y<100)y+=2000}const dt=new Date(y,mo-1,d);return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d?String(y)+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0'):''};
- const dateLine=lines.find(x=>/(invoice\s*date|bill\s*date|dated|date\s*[:.])/i.test(x))||lines.find(x=>/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/.test(x));
- const bill_date=dateLine?findDate(dateLine):'';
- const noLine=lines.find(x=>/(invoice|tax invoice|bill|voucher|document)\s*(no\.?|number|#)/i.test(x));
- let bill_no='';if(noLine){const m=noLine.match(/(?:invoice|tax invoice|bill|voucher|document)\s*(?:no\.?|number|#)\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\/_.-]{2,30})/i);if(m)bill_no=m[1].replace(/[.,:]$/,'')}
- if(!bill_no){const m=text.match(/(?:invoice|bill)\s*#\s*([A-Z0-9\/_.-]{3,30})/i);if(m)bill_no=m[1]}
- const supplierLabel=lines.find(x=>/^(?:supplier|vendor|sold\s*by|from)\s*[:\-]/i.test(x));
- let supplier=supplierLabel?supplierLabel.replace(/^(?:supplier|vendor|sold\s*by|from)\s*[:\-]\s*/i,'').trim():'';
- if(!supplier){const stop=lines.findIndex(x=>/^(?:buyer|bill to|ship to|consignee|customer)\b/i.test(x));const header=lines.slice(0,stop<0?18:stop);supplier=header.find(x=>x.length>3&&!/^(tax invoice|invoice|original|duplicate|triplicate|gstin|gst no|gst number|phone|mobile|email|date|pan|state|address|www\.|https?:|e-?invoice)/i.test(x)&&!/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(x)&&!/^\d/.test(x)&&!/\b\d{10,}\b/.test(x)&&!/\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/i.test(x))||''}
+ const findDate=value=>{
+  const m=String(value||'').match(/\b(\d{1,2})[\s./-]+(\d{1,2})[\s./-]+(\d{2,4})\b|\b(20\d{2})-(\d{1,2})-(\d{1,2})\b|\b(\d{1,2})[-\s]+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*[-\s,]+(\d{2,4})\b/i);
+  if(!m)return '';
+  let y,mo,d;
+  if(m[4]){y=+m[4];mo=+m[5];d=+m[6]}
+  else if(m[7]){d=+m[7];mo=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[8].slice(0,3).toLowerCase())+1;y=+m[9]}
+  else{d=+m[1];mo=+m[2];y=+m[3]}
+  if(y<100)y+=2000;
+  const dt=new Date(y,mo-1,d);
+  return mo>=1&&mo<=12&&dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d?String(y)+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0'):'';
+ };
+ // Tally invoices often put "Invoice No." and "Dated" in adjacent table cells.
+ const invoiceLine=lines.find(x=>/invoice\s*(?:no\.?|number|#)/i.test(x))||'';
+ let bill_no='';
+ const noMatch=invoiceLine.match(/invoice\s*(?:no\.?|number|#)\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\/_.-]{2,30})/i);
+ if(noMatch)bill_no=noMatch[1].replace(/[.,:]$/,'');
+ if(!bill_no){
+  const m=text.match(/(?:invoice|bill)\s*(?:no\.?|number|#)\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\/_.-]{2,30})/i);
+  if(m)bill_no=m[1].replace(/[.,:]$/,'');
+ }
+ let bill_date='';
+ const dateCandidates=lines.filter(x=>/\b(?:dated|invoice\s*date|bill\s*date|date)\b/i.test(x));
+ for(const x of dateCandidates){bill_date=findDate(x);if(bill_date)break}
+ if(!bill_date){for(const x of lines){if(/\b\d{1,2}[-\s]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)/i.test(x)){bill_date=findDate(x);if(bill_date)break}}}
+ // Supplier is the issuer block before the buyer/consignee block, not the IRN/acknowledgement header.
+ let supplier='';
+ const buyerIndex=lines.findIndex(x=>/^(?:buyer|bill\s*to|ship\s*to|consignee)\b/i.test(x));
+ const issuerEnd=buyerIndex>=0?buyerIndex:Math.min(lines.length,35);
+ const issuer=lines.slice(0,issuerEnd);
+ const gstLine=issuer.findIndex(x=>/GSTIN\s*\/?\s*UIN/i.test(x));
+ const issuerBeforeGst=gstLine>0?issuer.slice(0,gstLine):issuer;
+ const skipSupplier=/^(?:tax invoice|original|duplicate|triplicate|e-?invoice|irn\b|ack\s*(?:no|date)|invoice\s*(?:no|date)|dated\b|delivery note|reference no|buyer|gstin|state\s*name|udyam|pan\b|email\b|phone\b|mobile\b|address\b)/i;
+ supplier=issuerBeforeGst.find(x=>x.length>3&&!skipSupplier.test(x)&&!/^\d/.test(x)&&!/\b\d{10,}\b/.test(x)&&!/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(x)&&!/\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/i.test(x))||'';
  const pan=(upper.match(/\b[A-Z]{5}\d{4}[A-Z]\b/)||[])[0]||'';
- const phone=(text.match(/(?:\+91[\s-]?)?[6-9]\d{9}\b/)||[])[0]||'';
+ // Never treat acknowledgement numbers as phone numbers; only accept explicitly labelled phone/mobile fields.
+ const phoneLine=lines.find(x=>/\b(?:phone|mobile|contact|tel)\b\s*[:.\-]/i.test(x)&&!/ack/i.test(x))||'';
+ const phoneMatch=phoneLine.match(/(?:\+91[\s-]?)?[6-9]\d{9}\b/);
+ const phone=phoneMatch?phoneMatch[0]:'';
  const rateMatches=[...text.matchAll(/(?:GST|IGST|CGST|SGST|TAX)[^\n]{0,30}?(\d{1,2}(?:\.\d+)?)\s*%/gi)].map(m=>+m[1]).filter(n=>[0,5,12,18,28,40].includes(n));
  const defaultGst=rateMatches.length?rateMatches[0]:18;
  const items=[];
