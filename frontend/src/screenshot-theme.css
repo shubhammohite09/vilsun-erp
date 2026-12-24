@@ -28,7 +28,7 @@ main{width:calc(100% - 264px);max-width:none;padding:26px 32px 38px;min-width:0}
 .business-context b{font-size:14px;color:#303947}
 .business-context small{font-size:11px;color:#8b93a0}
 .v-dashboard{max-width:none}
-.screenshot-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:0 0 22px}
+.screenshot-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 22px}
 .screenshot-kpis .kpi{min-height:145px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:12px;padding:20px 18px 16px;border:1px solid #e6e9ee;border-radius:15px;background:#fff;box-shadow:0 3px 13px #24334d08;color:#252c36}
 .screenshot-kpis .kpi:hover{transform:translateY(-2px);box-shadow:0 8px 22px #24334d10}
 .screenshot-kpis .kpi span{font-size:12px;color:#808895;font-weight:650}
@@ -38,7 +38,7 @@ main{width:calc(100% - 264px);max-width:none;padding:26px 32px 38px;min-width:0}
 .screenshot-kpis .kpi.bad{border-left:2px solid #c92f3b}.screenshot-kpis .kpi.bad b{color:#c92f3b}
 .screenshot-grid{grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);gap:18px}
 .screenshot-grid>.card{border-radius:15px;background:#fff;border:1px solid #e7eaf0;box-shadow:0 3px 14px #24334d07}
-@media(max-width:1450px){.screenshot-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1450px){.screenshot-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:1100px){.shell .side{width:238px;min-width:238px;flex-basis:238px}main{width:calc(100% - 238px);padding:22px}.screenshot-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.business-context{max-width:52%}}
 @media(max-width:900px){.shell .side{width:264px;min-width:264px;flex-basis:264px}.shell main{width:100%;padding:18px 16px 30px}.topbar{justify-content:flex-start;margin-bottom:22px}.screenshot-workspace{display:none}.business-heading{align-items:flex-start;flex-direction:column;gap:15px}.business-context{max-width:100%}}
 @media(max-width:760px){.screenshot-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.screenshot-kpis .kpi{min-height:120px;padding:14px}.screenshot-kpis .kpi b{font-size:21px}.screenshot-grid{display:flex;flex-direction:column;gap:12px}.screenshot-grid>.card{width:100%}.business-heading h1{font-size:24px}.business-heading p{font-size:13px}}
@@ -143,3 +143,22 @@ body{background:#f5f6fc;color:#171d2e;font-family:Inter,'Plus Jakarta Sans',syst
 .loginbox .btn:disabled{opacity:.7}
 .loginbox>a.muted{align-self:center;color:#7b8494;font-size:12px}
 @media(max-width:480px){.loginbox{padding:27px 21px;border-radius:16px}.loginbox h2{font-size:21px}}
+
+
+/* Original dashboard content, arranged in the reference visual style */
+.business-heading{position:relative;isolation:isolate;min-height:124px;overflow:hidden;align-items:center;border:0;border-radius:0;padding:8px 0 20px;margin:0 0 14px}
+.business-heading:after{content:"";position:absolute;z-index:-1;right:0;top:0;width:45%;height:100%;background:url('/factory-header.webp') center 43%/cover no-repeat;clip-path:polygon(15% 0,100% 0,100% 100%,0 100%);opacity:.96}
+.business-heading h1{font-size:25px;letter-spacing:-.5px;color:#171d2e;padding-left:0}
+.business-heading h1:before{display:none}
+.business-heading p{font-size:15px;color:#657084;margin-top:7px}
+.business-context{position:relative;z-index:1;max-width:43%;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.76);backdrop-filter:blur(5px)}
+.business-context span{color:#a0a6b1}
+.business-context b{color:#30394b}
+.screenshot-kpis .kpi{min-height:131px;padding:18px 17px;border-radius:14px;background:#fff;border:1px solid #e6e9ef;box-shadow:0 4px 16px #17233b08}
+.screenshot-kpis .kpi span{font-size:13px;color:#687285}
+.screenshot-kpis .kpi b{font-size:23px;color:#20283a}
+.screenshot-kpis .kpi em{color:#c92f3b}
+.screenshot-grid{grid-template-columns:minmax(0,1.35fr) minmax(280px,.95fr);gap:14px}
+.screenshot-grid>.card{padding:17px;border-radius:14px}
+@media(max-width:1100px){.screenshot-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.business-context{max-width:45%}}
+@media(max-width:760px){.business-heading{min-height:105px;padding:5px 0 15px}.business-heading:after{width:55%;opacity:.5}.business-context{display:none}.screenshot-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
