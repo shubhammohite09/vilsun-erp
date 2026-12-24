@@ -4,32 +4,48 @@ import{GstinInput}from'./gst.jsx';import{Suggest}from'./suggest.jsx';import{UOMS
 
 const r2=x=>Math.round(x*100)/100;
 function parseBillText(text){
- const lines=text.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').replace(/[|¦]/g,' ').trim()).filter(Boolean),upper=text.toUpperCase();
- const gstin=(upper.match(/\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/)||[])[0]||'';
- const dateLines=lines.filter(x=>/(date|dated|invoice dt|bill dt)/i.test(x)),dateSource=[...dateLines,...lines];
- let bill_date='';
- for(const line of dateSource){const m=line.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b|\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);if(!m)continue;let y,mo,d;if(m[4]){y=+m[4];mo=+m[5];d=+m[6]}else{d=+m[1];mo=+m[2];y=+m[3];if(y<100)y+=2000}const dt=new Date(y,mo-1,d);if(dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d){bill_date=String(y)+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');break}}
- const noPatterns=[/(?:invoice|tax invoice|bill|inv\.?|document|voucher)\s*(?:no|number|#)\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\/_.-]{2,30})/i,/(?:invoice|bill)\s*#\s*([A-Z0-9\/_.-]{3,30})/i];
- let bill_no='';for(const re of noPatterns){const m=text.match(re);if(m){bill_no=m[1].replace(/[.,:]$/,'');break}}
+ const lines=text.split(/\r?\n/).map(x=>x.replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean),upper=text.toUpperCase();
+ const gstins=[...new Set(upper.match(/\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/g)||[])];
+ const gstin=gstins[0]||'';
+ const findDate=line=>{const m=line.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b|\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);if(!m)return'';let y,mo,d;if(m[4]){y=+m[4];mo=+m[5];d=+m[6]}else{d=+m[1];mo=+m[2];y=+m[3];if(y<100)y+=2000}const dt=new Date(y,mo-1,d);return dt.getFullYear()===y&&dt.getMonth()===mo-1&&dt.getDate()===d?String(y)+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0'):''};
+ const dateLine=lines.find(x=>/(invoice\s*date|bill\s*date|dated|date\s*[:.])/i.test(x))||lines.find(x=>/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/.test(x));
+ const bill_date=dateLine?findDate(dateLine):'';
+ const noLine=lines.find(x=>/(invoice|tax invoice|bill|voucher|document)\s*(no\.?|number|#)/i.test(x));
+ let bill_no='';if(noLine){const m=noLine.match(/(?:invoice|tax invoice|bill|voucher|document)\s*(?:no\.?|number|#)\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\/_.-]{2,30})/i);if(m)bill_no=m[1].replace(/[.,:]$/,'')}
+ if(!bill_no){const m=text.match(/(?:invoice|bill)\s*#\s*([A-Z0-9\/_.-]{3,30})/i);if(m)bill_no=m[1]}
  const supplierLabel=lines.find(x=>/^(?:supplier|vendor|sold\s*by|from)\s*[:\-]/i.test(x));
  let supplier=supplierLabel?supplierLabel.replace(/^(?:supplier|vendor|sold\s*by|from)\s*[:\-]\s*/i,'').trim():'';
- if(!supplier){supplier=lines.slice(0,12).find(x=>x.length>3&&!/^(tax invoice|invoice|original|duplicate|triplicate|gstin|gst no|gst number|phone|mobile|email|date|bill to|ship to|pan|state|address|www\.|https?:)/i.test(x)&&!/\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/i.test(x)&&!/@/.test(x)&&!/\b\d{10,}\b/.test(x)&&!/^\d/.test(x))||''}
- const gstMatch=text.match(/(?:gst|tax)\s*(?:rate)?\s*[:@]?\s*(0|5|12|18|28|40)\s*%/i),gstRate=gstMatch?+gstMatch[1]:18;
+ if(!supplier){const stop=lines.findIndex(x=>/^(?:buyer|bill to|ship to|consignee|customer)\b/i.test(x));const header=lines.slice(0,stop<0?18:stop);supplier=header.find(x=>x.length>3&&!/^(tax invoice|invoice|original|duplicate|triplicate|gstin|gst no|gst number|phone|mobile|email|date|pan|state|address|www\.|https?:|e-?invoice)/i.test(x)&&!/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(x)&&!/^\d/.test(x)&&!/\b\d{10,}\b/.test(x)&&!/\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/i.test(x))||''}
+ const pan=(upper.match(/\b[A-Z]{5}\d{4}[A-Z]\b/)||[])[0]||'';
+ const phone=(text.match(/(?:\+91[\s-]?)?[6-9]\d{9}\b/)||[])[0]||'';
+ const rateMatches=[...text.matchAll(/(?:GST|IGST|CGST|SGST|TAX)[^\n]{0,30}?(\d{1,2}(?:\.\d+)?)\s*%/gi)].map(m=>+m[1]).filter(n=>[0,5,12,18,28,40].includes(n));
+ const defaultGst=rateMatches.length?rateMatches[0]:18;
  const items=[];
- for(let raw of lines){
-  if(/^(subtotal|sub total|grand total|total|taxable|cgst|sgst|igst|cess|round off|discount|freight|shipping|amount in words|hsn|description|particulars|item description)/i.test(raw))continue;
-  raw=raw.replace(/^\s*(?:\d{1,3}[.)]?\s+)/,'').replace(/[₹]/g,' ').replace(/\s+/g,' ').trim();
-  const m=raw.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s*(NOS|NO|PCS|PC|KG|KGS|G|GM|LTR|L|MTR|M|SET|BOX|BAG|ROLL|PKT)?\s+(?:RS\.?\s*)?([\d,]+(?:\.\d{1,2})?)\s+(?:RS\.?\s*)?([\d,]+(?:\.\d{1,2})?)$/i);
-  if(!m)continue;
-  let name=m[1].trim(),hsn='';const h=name.match(/(?:^|\s)(\d{4,8})$/);if(h){hsn=h[1];name=name.slice(0,h.index).trim()}
+ const unitPattern='NOS|NO|PCS|PC|KG|KGS|G|GM|LTR|L|MTR|SQMTR|SQM|SQFT|M|SET|BOX|BAG|BAGS|ROLL|PKT|TON|MT';
+ for(const original of lines){
+  if(/^(subtotal|sub total|grand total|total|taxable|cgst|sgst|igst|cess|round off|discount|freight|shipping|amount in words|hsn|description|particulars|item description|output)/i.test(original))continue;
+  let raw=original.replace(/[₹]/g,' ').replace(/\s+/g,' ').trim();
+  raw=raw.replace(/^\s*\d{1,3}[.)]?\s+/,'');
+  let m=raw.match(new RegExp('^(.+?)\\s+(\\d{4,8})\\s+([\\d,]+(?:\\.\\d+)?)\\s+('+unitPattern+')\\s+([\\d,]+(?:\\.\\d+)?)\\s+(?:('+unitPattern+')\\s+)?([\\d,]+(?:\\.\\d{1,2})?)$','i'));
+  let name,hsn='',qty,unit,rate,amount;
+  if(m){name=m[1];hsn=m[2];qty=m[3];unit=m[4];rate=m[5];amount=m[7]}
+  else{
+   m=raw.match(new RegExp('^(.+?)\\s+([\\d,]+(?:\\.\\d+)?)\\s*('+unitPattern+')\\s+([\\d,]+(?:\\.\\d+)?)\\s+(?:('+unitPattern+')\\s+)?([\\d,]+(?:\\.\\d{1,2})?)$','i'));
+   if(!m)continue;name=m[1];qty=m[2];unit=m[3];rate=m[4];amount=m[6];
+  }
   name=name.replace(/^[\d.)-]+\s*/,'').replace(/\s{2,}/g,' ').trim();
   if(name.length<2||/^(total|tax|discount|round off)$/i.test(name))continue;
-  const unitMap={NO:'NOS',PC:'PCS',KGS:'KG',GM:'G',L:'LTR',M:'MTR'};
-  const unit=unitMap[(m[3]||'NOS').toUpperCase()]||(m[3]||'NOS').toUpperCase();
-  const rateMatch=raw.match(/(\d{1,2}(?:\.\d+)?)\s*%/),rowGst=rateMatch?+rateMatch[1]:gstRate;
-  items.push({name,category:CATEGORIES[0],hsn,qty:m[2],unit,rate:m[4].replace(/,/g,''),gst:[0,5,12,18,28,40].includes(rowGst)?rowGst:18});
+  const unitMap={NO:'NOS',PC:'PCS',KGS:'KG',GM:'G',L:'LTR',M:'MTR',SQM:'SQMTR',BAGS:'BAG'};
+  unit=unitMap[unit.toUpperCase()]||unit.toUpperCase();
+  const rowGst=defaultGst;
+  const numeric=(v)=>String(v||'').replace(/,/g,'');
+  const q=+numeric(qty),r=+numeric(rate),amt=+numeric(amount);
+  if(!Number.isFinite(q)||q<=0||!Number.isFinite(r)||r<0)continue;
+  // Some invoice formats print amount before rate; prefer the value that reconciles with qty × rate.
+  if(amt>0&&Math.abs(q*r-amt)>Math.max(2,amt*.03)&&Math.abs(q*amt-r)<Math.max(2,r*.03)){const swap=rate;rate=amount;amount=swap}
+  items.push({name,category:CATEGORIES[0],hsn,qty:numeric(qty),unit,rate:numeric(rate),gst:rowGst});
  }
- return{gstin,bill_date,bill_no,supplier,items,detected:{gstin:!!gstin,bill_date:!!bill_date,bill_no:!!bill_no,supplier:!!supplier,items:items.length}};
+ return{gstin,bill_date,bill_no,supplier,pan,phone,items,detected:{gstin:!!gstin,bill_date:!!bill_date,bill_no:!!bill_no,supplier:!!supplier,items:items.length>0,pan:!!pan,phone:!!phone},gstins};
 }
 async function prepareBillImage(file){
  const url=URL.createObjectURL(file);try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
@@ -85,7 +101,7 @@ function Form({kind,old,from,nav}){const src=old||from;
  const save=async()=>{if(!f.supplier.trim())return setE('Enter the supplier name');if(kind==='bill'&&!f.bill_no.trim())return setE('Enter the supplier’s bill number');
   if(!f.items.some(i=>i.name.trim()&&+i.qty>0&&i.rate!==''))return setE('Add at least one item with quantity and rate');
   setBusy(true);try{const r=await api(old?'/purchases/'+old.id:'/purchases',{method:old?'PUT':'POST',body:{...f,proof},quiet:true});window.dispatchEvent(new Event('vilsun:badges'));await done(kind==='request'?'Purchase request saved successfully':'Purchase bill saved successfully',r.msg);nav('/purchase')}catch(x){setE(x.message);setBusy(false)}};
- const pick=async file=>{if(!file)return;try{setProof(await toUpload(file));setE()}catch(x){setE(x.message)}}; const scanBill=async file=>{if(!file)return;if(!file.type.startsWith('image/'))return setE('Choose a bill photo (JPG, PNG or WEBP) for automatic reading.');setE();setScanning(true);try{setProof(await toUpload(file));const image=await prepareBillImage(file),worker=await createWorker('eng');try{await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});const first=await worker.recognize(image);await worker.setParameters({tessedit_pageseg_mode:'11'});const second=await worker.recognize(image);const data=(second.data.confidence>first.data.confidence?second:first).data,text=data.text||'';setOcrText(text);const v=parseBillText(text),known=(parties||[]).find(p=>v.gstin&&String(p.gstin||'').replace(/\s/g,'').toUpperCase()===v.gstin.replace(/\s/g,'').toUpperCase());setF(p=>({...p,supplier:p.supplier||known?.name||v.supplier,gstin:p.gstin||v.gstin,address:p.address||known?.address||'',phone:p.phone||known?.phone||'',email:p.email||known?.email||'',pan:p.pan||known?.pan||'',bill_no:p.bill_no||v.bill_no,bill_date:v.bill_date||p.bill_date,items:v.items.length?v.items:p.items,intra:v.gstin?v.gstin.startsWith('27'):p.intra}));const found=Object.values(v.detected).filter(Boolean).length;const missing=Object.entries(v.detected).filter(([,ok])=>!ok).map(([k])=>({gstin:'GSTIN',bill_date:'bill date',bill_no:'bill number',supplier:'supplier name',items:'item rows'}[k]));if(v.items.length)notify('Read '+found+'/5 bill sections and found '+v.items.length+' item row(s). Verify all values and GST before saving.');else notify('Read '+found+'/5 bill sections. Item rows were not clear enough; add or correct them manually.');if(missing.length)notify('Not detected: '+missing.join(', ')+'. Please complete these fields manually.')}finally{await worker.terminate()}}catch(x){setE('Could not read this image. Use a clear, straight, well-lit photo showing the full bill. '+x.message)}finally{setScanning(false)}};
+ const pick=async file=>{if(!file)return;try{setProof(await toUpload(file));setE()}catch(x){setE(x.message)}}; const scanBill=async file=>{if(!file)return;if(!file.type.startsWith('image/'))return setE('Choose a bill photo (JPG, PNG or WEBP) for automatic reading.');setE();setScanning(true);try{setProof(await toUpload(file));const image=await prepareBillImage(file),worker=await createWorker('eng');try{const passes=[];for(const mode of ['6','4','11']){await worker.setParameters({tessedit_pageseg_mode:mode,preserve_interword_spaces:'1'});passes.push(await worker.recognize(image))}const ranked=passes.sort((a,b)=>(b.data.confidence||0)-(a.data.confidence||0)),text=[...new Set(ranked.map(x=>x.data.text||'').flatMap(t=>t.split(/\\r?\\n/).map(z=>z.trim()).filter(Boolean)))].join('\\n');setOcrText(text);const v=parseBillText(text),known=(parties||[]).find(p=>v.gstin&&String(p.gstin||'').replace(/\s/g,'').toUpperCase()===v.gstin.replace(/\s/g,'').toUpperCase());setF(p=>({...p,supplier:p.supplier||known?.name||v.supplier,gstin:p.gstin||v.gstin,address:p.address||known?.address||'',phone:p.phone||known?.phone||v.phone,email:p.email||known?.email||'',pan:p.pan||known?.pan||v.pan,bill_no:p.bill_no||v.bill_no,bill_date:v.bill_date||p.bill_date,items:v.items.length?[...v.items,...(p.items||[]).filter(old=>old.name&&!v.items.some(n=>n.name.toLowerCase()===old.name.toLowerCase()))]:p.items,intra:v.gstin?v.gstin.startsWith('27'):p.intra}));const found=Object.values(v.detected).filter(Boolean).length;const missing=Object.entries(v.detected).filter(([,ok])=>!ok).map(([k])=>({gstin:'GSTIN',bill_date:'bill date',bill_no:'bill number',supplier:'supplier name',items:'item rows',pan:'PAN',phone:'phone'}[k]));if(v.items.length)notify('Read '+found+'/7 bill fields and found '+v.items.length+' item row(s). Please verify all values and taxes before saving.');else notify('Read '+found+'/7 bill fields. Item rows were not clear enough; add or correct them manually.');if(missing.length)notify('Not detected: '+missing.join(', ')+'. Please complete these fields manually.')}finally{await worker.terminate()}}catch(x){setE('Could not read this image. Use a clear, straight, well-lit photo showing the full bill. '+x.message)}finally{setScanning(false)}};
  const I=(l,k,p={})=><label>{l}<input value={f[k]||''} onChange={x=>set(k,x.target.value)} {...p}/></label>;
  return<><div className="ph"><h1>{old?'Edit':'New'} {kind==='request'?'purchase request':'purchase bill'}</h1></div>
   <Card t="Scan supplier bill" ><div className="fg"><label className="upload full">Take a photo or choose a bill image<input type="file" accept="image/*" capture="environment" disabled={scanning} onChange={x=>scanBill(x.target.files[0])}/></label><p className="muted tiny full">{scanning?"Reading bill image…":"We will try to detect supplier, GSTIN, bill number, date and item lines. Check every extracted value before saving."}</p>{ocrText&&<details className="full"><summary>View scanned text</summary><textarea rows="5" readOnly value={ocrText}/></details>}</div></Card><Card t="Supplier"><div className="fg"><label>Supplier GSTIN<GstinInput value={f.gstin} onChange={v=>set('gstin',v)} onFill={fill}/></label>
