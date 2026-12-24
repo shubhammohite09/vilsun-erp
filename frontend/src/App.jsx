@@ -1,6 +1,7 @@
 import{useState,useEffect,useCallback,useRef}from'react';
 import{BrowserRouter,Routes,Route,NavLink,Navigate,useNavigate,useParams,Link}from'react-router-dom';
-import{api,inr,today,dmy}from'./lib.js';import Doc from'./Doc.jsx';import{Card,Err,ROLE,useLoad}from'./ui.jsx';import{Toasts,Bell,AskHost,ask,notify}from'./ui_extra.jsx';import{DocForm,Enquiry,Users,ChangePassword}from'./pages.jsx';import{Staff}from'./staff.jsx';import{Purchase,PurchaseForm,PurchaseView,Approvals}from'./purchase.jsx';import{Chat}from'./chat.jsx';import{GstReport}from'./gstreport.jsx';import{Dashboard,Details}from'./dash.jsx';import{Attendance,Wages}from'./att.jsx';import{Parties}from'./parties.jsx';import{Receivable,Payable,PurchaseReport,Departments,ActivityLog,jsonFile}from'./reports.jsx';
+import{api,inr,today,dmy}from'./lib.js';import Doc from'./Doc.jsx';import{Card,Err,ROLE,useLoad}from'./ui.jsx';import{Toasts,Bell,AskHost,ask,notify}from'./ui_extra.jsx';import{DocForm,Enquiry,Users,ChangePassword}from'./pages.jsx';import{Staff}from'./staff.jsx';import{Purchase,PurchaseForm,PurchaseView,Approvals}from'./purchase.jsx';
+import{Migration}from'./migration.jsx';import{Chat}from'./chat.jsx';import{GstReport}from'./gstreport.jsx';import{Dashboard,Details}from'./dash.jsx';import{Attendance,Wages}from'./att.jsx';import{Parties}from'./parties.jsx';import{Receivable,Payable,PurchaseReport,Departments,ActivityLog,jsonFile}from'./reports.jsx';
 
 const EVERY=['admin','accounts','hr','supervisor','production'];
 const ACC=['admin','accounts'];
@@ -9,7 +10,7 @@ const MENU=[[null,[['/chat','Chat',EVERY],['/dashboard','Dashboard',ACC],['/appr
  ['Purchase',[['/purchase','Purchase',['admin','production','accounts']]]],
  ['Accounts',[['/receivable','Receivable',ACC],['/payable','Payable',ACC],['/purchase-report','Purchase report',ACC],['/gst','GST report',ACC]]],
  ['HR & Payroll',[['/attendance','Attendance',['admin','hr','supervisor','production']],['/wages','Wages & payments',EVERY],['/staff','Staff & workers',['admin','hr']],['/departments','Departments',['admin','accounts','hr']]]],
- ['Admin',[['/users','Logins & roles',['admin']],['/activity','Activity log',['admin']]]]];
+ ['Admin',[['/users','Logins & roles',['admin']],['/migration','Data migration',['admin']],['/activity','Activity log',['admin']]]]];
 const NAV_ICON_PATHS={
 '/chat':'M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z',
 '/dashboard':'M3 3h8v8H3z M13 3h8v5h-8z M13 10h8v11h-8z M3 13h8v8H3z',
@@ -68,7 +69,7 @@ function Shell({u,out}){const[open,setOpen]=useState(false),[query,setQuery]=use
    <Route path="/quotations" element={<DocList u={u} type="quotation"/>}/><Route path="/invoices" element={<DocList u={u} type="invoice"/>}/>
    <Route path="/new/:type" element={<DocForm/>}/><Route path="/doc/:id" element={<DocView u={u}/>}/>
    <Route path="/enquiries" element={<Enquiries/>}/><Route path="/parties" element={<Parties/>}/><Route path="/attendance" element={<Attendance/>}/><Route path="/details/:kind" element={<Details/>}/><Route path="/wages" element={<Wages u={u}/>}/>
-   <Route path="/purchase" element={<Purchase u={u}/>}/><Route path="/purchase/new/:kind" element={<PurchaseForm/>}/><Route path="/purchase/:id" element={<PurchaseView u={u}/>}/><Route path="/purchase/:id/edit" element={<PurchaseForm/>}/><Route path="/approvals" element={<Approvals/>}/><Route path="/chat" element={<Chat u={u}/>}/><Route path="/gst" element={<GstReport/>}/><Route path="/staff" element={<Staff/>}/><Route path="/users" element={<Users/>}/><Route path="/receivable" element={<Receivable/>}/><Route path="/payable" element={<Payable/>}/><Route path="/purchase-report" element={<PurchaseReport/>}/><Route path="/departments" element={<Departments/>}/><Route path="/activity" element={<ActivityLog/>}/><Route path="/settings" element={<ChangePassword/>}/></Routes></main></div></>}
+   <Route path="/purchase" element={<Purchase u={u}/>}/><Route path="/purchase/new/:kind" element={<PurchaseForm/>}/><Route path="/purchase/:id" element={<PurchaseView u={u}/>}/><Route path="/purchase/:id/edit" element={<PurchaseForm/>}/><Route path="/approvals" element={<Approvals/>}/><Route path="/chat" element={<Chat u={u}/>}/><Route path="/gst" element={<GstReport/>}/><Route path="/staff" element={<Staff/>}/><Route path="/users" element={<Users/>}/><Route path="/migration" element={<Migration/>}/><Route path="/receivable" element={<Receivable/>}/><Route path="/payable" element={<Payable/>}/><Route path="/purchase-report" element={<PurchaseReport/>}/><Route path="/departments" element={<Departments/>}/><Route path="/activity" element={<ActivityLog/>}/><Route path="/settings" element={<ChangePassword/>}/></Routes></main></div></>}
 
 
 
