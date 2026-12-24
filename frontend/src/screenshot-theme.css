@@ -226,3 +226,100 @@ body{background:#f5f6fc;color:#171d2e;font-family:Inter,'Plus Jakarta Sans',syst
 .vilsun-dark .dash-hero p,.vilsun-dark .dash-metric-copy span,.vilsun-dark .dash-activity-row small,.vilsun-dark .dash-finance-row{color:#aab4c3}
 .vilsun-dark .dash-hero:before{opacity:.45}
 .vilsun-dark .dash-customer-track,.vilsun-dark .dash-progress{background:#374151}
+
+
+/* Consistent reference icon language: thin, rounded outline SVGs */
+.nav-icon-svg{width:19px;height:19px;flex:0 0 19px;display:block;stroke-width:1.9}
+.side .screenshot-nav a{gap:12px}
+.dash-metric-icon svg,.dash-action>span svg,.dash-panel-title i svg,.dash-activity-icon svg,.finance-symbol svg{display:block}
+.dash-panel-title i{display:inline-flex;align-items:center;justify-content:center;vertical-align:-3px;margin-right:5px;color:#d51f3b;font-style:normal}
+.dash-action>span{display:grid;place-items:center}
+.dash-metric-icon{display:grid;place-items:center}
+.dash-activity-icon{display:grid;place-items:center}
+.finance-symbol{display:inline-grid;place-items:center;vertical-align:middle}
+
+/* Full-contrast dark theme across every ERP screen, not just dashboard cards */
+html.vilsun-dark{
+ --ink:#e8edf5;
+ --mut:#aab4c3;
+ --line:#3b4658;
+ --bg:#111827;
+ --good:#4ade80;
+ --bad:#fb7185;
+ --warn:#fbbf24;
+ color-scheme:dark;
+}
+html.vilsun-dark body{background:#111827!important;color:#e8edf5!important}
+html.vilsun-dark .shell{background:#111827!important;color:#e8edf5!important}
+html.vilsun-dark main{background:#111827!important;color:#e8edf5!important}
+html.vilsun-dark .side{background:#171f2e!important;color:#e8edf5!important;border-right:1px solid #303b4d}
+html.vilsun-dark .brand b,html.vilsun-dark .brand div,html.vilsun-dark .side .screenshot-nav a{color:#e8edf5!important}
+html.vilsun-dark .brand small,html.vilsun-dark .navgrp h4,html.vilsun-dark .me small{color:#aab4c3!important}
+html.vilsun-dark .side .screenshot-nav a.active{background:#3a2632!important;color:#ff8296!important;box-shadow:inset 3px 0 #e52c4c}
+html.vilsun-dark .side .screenshot-nav a:hover,html.vilsun-dark .side-logout:hover{background:#293447!important;color:#fff!important}
+html.vilsun-dark .side-footer{border-color:#354154!important}
+html.vilsun-dark .me{border-color:#354154!important}
+html.vilsun-dark .me-avatar{background:#354154!important;color:#fff!important}
+html.vilsun-dark .card,html.vilsun-dark .dash-panel,html.vilsun-dark .dash-metric,html.vilsun-dark .kpi,html.vilsun-dark .totstrip:not(.small){background:#1d2939!important;color:#e8edf5!important;border-color:#354154!important}
+html.vilsun-dark .dash-hero{background:transparent!important}
+html.vilsun-dark .dash-hero-copy h1,html.vilsun-dark .dash-metric-copy b,html.vilsun-dark .dash-panel-title b,html.vilsun-dark .dash-customer b,html.vilsun-dark .dash-finance-row strong,html.vilsun-dark .dash-performance-stats b{color:#f3f6fb!important}
+html.vilsun-dark .dash-hero-copy p,html.vilsun-dark .dash-metric-copy span,html.vilsun-dark .dash-panel small,html.vilsun-dark .dash-customer strong,html.vilsun-dark .dash-performance-stats span,html.vilsun-dark .dash-performance-stats small,html.vilsun-dark .dash-finance-row,html.vilsun-dark .dash-chart-legend{color:#b5c0d0!important}
+html.vilsun-dark .dash-panel-title a,html.vilsun-dark .dash-trend{color:#ff8799!important}
+html.vilsun-dark .dash-period button{background:#263449!important;border-color:#46546a!important;color:#dce5f2!important}
+html.vilsun-dark .dash-period button.selected{background:#d51f3b!important;border-color:#d51f3b!important;color:#fff!important}
+html.vilsun-dark .dash-customer-track,html.vilsun-dark .dash-progress{background:#354154!important}
+html.vilsun-dark .dash-action{color:#e8edf5!important;border:1px solid #3a475a}
+html.vilsun-dark .dash-action.pink{background:#422633!important}
+html.vilsun-dark .dash-action.blue{background:#1e3553!important}
+html.vilsun-dark .dash-action.green{background:#1e3d36!important}
+html.vilsun-dark .dash-action.orange{background:#493522!important}
+html.vilsun-dark .dash-action:hover{filter:brightness(1.16)}
+html.vilsun-dark .dash-activity-icon{background:#402a35!important;color:#ff8ca0!important}
+html.vilsun-dark .dash-activity-icon.blue{background:#203a59!important;color:#83b8ff!important}
+html.vilsun-dark .finance-symbol.green{background:#1d4035!important;color:#62d6a6!important}
+html.vilsun-dark .finance-symbol.orange{background:#49371f!important;color:#ffc36c!important}
+html.vilsun-dark .finance-symbol.rose{background:#472733!important;color:#ff8ca0!important}
+html.vilsun-dark .finance-symbol.blue{background:#1e3856!important;color:#8abaff!important}
+html.vilsun-dark .dash-area-chart line{stroke:#3a4659!important}
+html.vilsun-dark .dash-area-chart text{fill:#b5c0d0!important}
+html.vilsun-dark .topbar{color:#e8edf5!important}
+html.vilsun-dark .top-search,html.vilsun-dark .top-date,html.vilsun-dark .top-tool-btn{background:#1d2939!important;color:#e8edf5!important;border-color:#3b4658!important}
+html.vilsun-dark .top-search input{color:#f3f6fb!important}
+html.vilsun-dark .top-search input::placeholder{color:#9aa8bb!important}
+html.vilsun-dark .top-tool-btn:hover{background:#354154!important}
+html.vilsun-dark .search-results,html.vilsun-dark .calendar-pop,html.vilsun-dark .bellbox{background:#1d2939!important;color:#e8edf5!important;border-color:#3b4658!important}
+html.vilsun-dark .search-results button,html.vilsun-dark .brow{background:transparent!important;color:#e8edf5!important}
+html.vilsun-dark .search-results button:hover,html.vilsun-dark .brow.link:hover{background:#2a394d!important}
+html.vilsun-dark .search-results p,html.vilsun-dark .search-results small{color:#aab4c3!important}
+html.vilsun-dark .calendar-pop input,html.vilsun-dark input:not(.loginbox input),html.vilsun-dark select,html.vilsun-dark textarea{background:#172233!important;color:#edf2f8!important;border-color:#46546a!important}
+html.vilsun-dark input::placeholder,html.vilsun-dark textarea::placeholder{color:#9aa8bb!important}
+html.vilsun-dark label,html.vilsun-dark .ph h1,html.vilsun-dark h1,html.vilsun-dark h2,html.vilsun-dark h3,html.vilsun-dark h4{color:#edf2f8}
+html.vilsun-dark .muted,html.vilsun-dark small{color:#aab4c3}
+html.vilsun-dark a{color:#ff8799}
+html.vilsun-dark .btn.ghost,html.vilsun-dark .ab.edit{background:#263449!important;color:#e8edf5!important;border-color:#46546a!important}
+html.vilsun-dark .seg,html.vilsun-dark .seg button,html.vilsun-dark .tabs button,html.vilsun-dark .stamp{background:#263449!important;color:#e8edf5!important;border-color:#46546a!important}
+html.vilsun-dark .seg button.on.P{background:#16834b!important;color:white!important}
+html.vilsun-dark .seg button.on.H{background:#a66b13!important;color:white!important}
+html.vilsun-dark .seg button.on.A{background:#bd334a!important;color:white!important}
+html.vilsun-dark .tabs button.on{background:#d51f3b!important;color:#fff!important}
+html.vilsun-dark th{color:#b9c4d3!important;border-color:#3b4658!important}
+html.vilsun-dark td{color:#e1e8f1!important;border-color:#303c4f!important}
+html.vilsun-dark tr.sub>td,html.vilsun-dark .mini3 div,html.vilsun-dark .gstinfo{background:#202d3e!important;color:#e8edf5!important;border-color:#3b4658!important}
+html.vilsun-dark .li,html.vilsun-dark .att,html.vilsun-dark .stamp-row{border-color:#354154!important}
+html.vilsun-dark .sg{background:#1d2939!important;color:#e8edf5!important;border-color:#46546a!important}
+html.vilsun-dark .sg .sgh{background:#111827!important}
+html.vilsun-dark .sg .sgi{border-color:#354154!important;color:#e8edf5!important}
+html.vilsun-dark .sg .sgi.on{background:#3a3440!important}
+html.vilsun-dark .modal{background:#1d2939!important;color:#e8edf5!important;border:1px solid #46546a}
+html.vilsun-dark .modalbg{background:rgba(2,6,15,.78)!important}
+html.vilsun-dark .bhead,html.vilsun-dark .bfoot{background:#202d3e!important;border-color:#3b4658!important;color:#e8edf5!important}
+html.vilsun-dark .bclose{background:#263449!important;color:#e8edf5!important;border-color:#46546a!important}
+html.vilsun-dark .note,html.vilsun-dark .gstmore summary{color:#ffd28a!important}
+html.vilsun-dark .paper{background:#111827!important}
+/* Keep the printed invoice/document itself white and legible in either theme */
+html.vilsun-dark .paper .sheet{background:#fff!important;color:#222!important}
+html.vilsun-dark .paper .sheet td,html.vilsun-dark .paper .sheet th,html.vilsun-dark .paper .sheet p,html.vilsun-dark .paper .sheet b,html.vilsun-dark .paper .sheet h1,html.vilsun-dark .paper .sheet h2,html.vilsun-dark .paper .sheet h3{color:inherit}
+html.vilsun-dark .login{background:linear-gradient(135deg,#111827 0%,#182334 55%,#30212a 100%)!important}
+html.vilsun-dark .loginbox{background:#1d2939!important;border-color:#3b4658!important}
+html.vilsun-dark .loginbox h2,html.vilsun-dark .loginbox label{color:#edf2f8!important}
+html.vilsun-dark .loginbox input{background:#172233!important;color:#edf2f8!important;border-color:#46546a!important}
