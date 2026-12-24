@@ -1,13 +1,13 @@
 import{useState,useEffect,useCallback,useRef}from'react';
 import{BrowserRouter,Routes,Route,NavLink,Navigate,useNavigate,useParams,Link}from'react-router-dom';
-import{api,inr,today,dmy}from'./lib.js';import Doc from'./Doc.jsx';import{Card,Err,ROLE,useLoad}from'./ui.jsx';import{Toasts,Bell,AskHost,ask,notify}from'./ui_extra.jsx';import{DocForm,Enquiry,Users,ChangePassword}from'./pages.jsx';import{Staff}from'./staff.jsx';import{Purchase,PurchaseForm,PurchaseView,Approvals}from'./purchase.jsx';
+import{api,inr,today,dmy}from'./lib.js';import Doc from'./Doc.jsx';import{Card,Err,ROLE,useLoad}from'./ui.jsx';import{Toasts,Bell,AskHost,ask,notify}from'./ui_extra.jsx';import{DocForm,Enquiry,Users,ChangePassword}from'./pages.jsx';import{Staff}from'./staff.jsx';import{Purchase,PurchaseForm,PurchaseView,Approvals}from'./purchase.jsx';import{SmartDocuments}from'./smart-documents.jsx';
 import{Migration}from'./migration.jsx';import{Chat}from'./chat.jsx';import{GstReport}from'./gstreport.jsx';import{Dashboard,Details}from'./dash.jsx';import{Attendance,Wages}from'./att.jsx';import{Parties}from'./parties.jsx';import{Receivable,Payable,PurchaseReport,Departments,ActivityLog,jsonFile}from'./reports.jsx';
 
 const EVERY=['admin','accounts','hr','supervisor','production'];
 const ACC=['admin','accounts'];
 const MENU=[[null,[['/chat','Chat',EVERY],['/dashboard','Dashboard',ACC],['/approvals','Approvals',['admin']]]],
  ['Sales',[['/quotations','Quotations',ACC],['/invoices','Invoices',ACC],['/parties','Customers & suppliers',ACC],['/enquiries','Enquiries',ACC]]],
- ['Purchase',[['/purchase','Purchase',['admin','production','accounts']]]],
+ ['Purchase',[['/purchase','Purchase',['admin','production','accounts']],['/smart-documents','Smart Documents AI',['admin','accounts','production']]]],
  ['Accounts',[['/receivable','Receivable',ACC],['/payable','Payable',ACC],['/purchase-report','Purchase report',ACC],['/gst','GST report',ACC]]],
  ['HR & Payroll',[['/attendance','Attendance',['admin','hr','supervisor','production']],['/wages','Wages & payments',EVERY],['/staff','Staff & workers',['admin','hr']],['/departments','Departments',['admin','accounts','hr']]]],
  ['Admin',[['/users','Logins & roles',['admin']],['/migration','Data migration',['admin']],['/activity','Activity log',['admin']]]]];
@@ -20,6 +20,7 @@ const NAV_ICON_PATHS={
 '/parties':'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8',
 '/enquiries':'M3 5h18v14H3z M3 7l9 6 9-6',
 '/purchase':'M12 3 21 8 12 13 3 8z M3 8v9l9 5 9-5V8 M12 13v9',
+'/smart-documents':'M7 3h8l5 5v13H7z M15 3v5h5 M10 13h7 M10 17h7',
 '/receivable':'M3 5h18v15H3z M3 9h18 M16 14h.01',
 '/payable':'M3 10l9-7 9 7 M4 10h16 M6 10v9 M10 10v9 M14 10v9 M18 10v9 M3 21h18',
 '/purchase-report':'M3 3v18h18 M7 14v3 M12 9v8 M17 5v12',
@@ -69,7 +70,7 @@ function Shell({u,out}){const[open,setOpen]=useState(false),[query,setQuery]=use
    <Route path="/quotations" element={<DocList u={u} type="quotation"/>}/><Route path="/invoices" element={<DocList u={u} type="invoice"/>}/>
    <Route path="/new/:type" element={<DocForm/>}/><Route path="/doc/:id" element={<DocView u={u}/>}/>
    <Route path="/enquiries" element={<Enquiries/>}/><Route path="/parties" element={<Parties/>}/><Route path="/attendance" element={<Attendance/>}/><Route path="/details/:kind" element={<Details/>}/><Route path="/wages" element={<Wages u={u}/>}/>
-   <Route path="/purchase" element={<Purchase u={u}/>}/><Route path="/purchase/new/:kind" element={<PurchaseForm/>}/><Route path="/purchase/:id" element={<PurchaseView u={u}/>}/><Route path="/purchase/:id/edit" element={<PurchaseForm/>}/><Route path="/approvals" element={<Approvals/>}/><Route path="/chat" element={<Chat u={u}/>}/><Route path="/gst" element={<GstReport/>}/><Route path="/staff" element={<Staff/>}/><Route path="/users" element={<Users/>}/><Route path="/migration" element={<Migration/>}/><Route path="/receivable" element={<Receivable/>}/><Route path="/payable" element={<Payable/>}/><Route path="/purchase-report" element={<PurchaseReport/>}/><Route path="/departments" element={<Departments/>}/><Route path="/activity" element={<ActivityLog/>}/><Route path="/settings" element={<ChangePassword/>}/></Routes></main></div></>}
+   <Route path="/purchase" element={<Purchase u={u}/>}/><Route path="/smart-documents" element={<SmartDocuments/>}/><Route path="/purchase/new/:kind" element={<PurchaseForm/>}/><Route path="/purchase/:id" element={<PurchaseView u={u}/>}/><Route path="/purchase/:id/edit" element={<PurchaseForm/>}/><Route path="/approvals" element={<Approvals/>}/><Route path="/chat" element={<Chat u={u}/>}/><Route path="/gst" element={<GstReport/>}/><Route path="/staff" element={<Staff/>}/><Route path="/users" element={<Users/>}/><Route path="/migration" element={<Migration/>}/><Route path="/receivable" element={<Receivable/>}/><Route path="/payable" element={<Payable/>}/><Route path="/purchase-report" element={<PurchaseReport/>}/><Route path="/departments" element={<Departments/>}/><Route path="/activity" element={<ActivityLog/>}/><Route path="/settings" element={<ChangePassword/>}/></Routes></main></div></>}
 
 
 
