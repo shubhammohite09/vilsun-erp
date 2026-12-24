@@ -47,11 +47,11 @@ function Login({on}){const[f,setF]=useState({username:'',password:''}),[e,setE]=
 function Shell({u,out}){const[open,setOpen]=useState(false),[starting,setStarting]=useState(true);useEffect(()=>{const t=setTimeout(()=>setStarting(false),650);return()=>clearTimeout(t)},[]);const groups=MENU.map(([h,l])=>[h,l.filter(m=>m[2].includes(u.role))]).filter(g=>g[1].length);
  const[badge,setBadge]=useState({});useEffect(()=>{const f=()=>{if(!document.hidden)api('/badges').then(setBadge).catch(()=>{})};f();const t=setInterval(f,30000);addEventListener('vilsun:badges',f);return()=>{clearInterval(t);removeEventListener('vilsun:badges',f)}},[]);
  const count={'/chat':badge.chat,'/approvals':badge.approvals};
- return<><div className="shell"><aside className={'side no-print'+(open?' open':'')}><div className="brand"><img src="/logo.jpeg" alt=""/><div><b>VILSUN</b><small>ERP</small></div></div>
+ return<><div className="shell"><aside className={'side no-print'+(open?' open':'')}><div className="brand"><span className="brand-mark">V</span><div><b>Vilsun ERP</b><small>Automation India</small></div></div>
   <nav className="screenshot-nav" onClick={()=>setOpen(false)}>{groups.map(([h,l],i)=><div className="navgrp" key={i}>{h&&<h4>{h}</h4>}{l.map(([p,t])=><NavLink key={p} to={p}><NavIcon path={p}/><span>{t}</span>{count[p]>0&&<b className="badge">{count[p]}</b>}</NavLink>)}</div>)}</nav>
-  <div className="me"><b>{u.name}</b><small>{ROLE[u.role]}</small><button onClick={out}>Log out</button></div></aside>
-  <main><div className="topbar no-print"><button className="burger" onClick={()=>setOpen(!open)}>☰ Menu</button><div className="screenshot-workspace"><span>WORKSPACE</span><b>Vilsun ERP</b></div><Bell/></div>
-  <Routes><Route path="/" element={<Navigate to={home(u.role)}/>}/><Route path="/dashboard" element={<Dashboard/>}/>
+  <div className="me"><div className="me-avatar">{(u.name||"V").split(" ").map(x=>x[0]).slice(0,2).join("")}</div><div className="me-copy"><b>{u.name}</b><small>{ROLE[u.role]}</small></div><button onClick={out}>↪</button></div></aside>
+  <main><div className="topbar no-print"><button className="burger" onClick={()=>setOpen(!open)}>☰</button><div className="top-search">⌕ <span>Search anything... (Ctrl + K)</span></div><div className="top-tools"><span className="top-icon">▦</span><span className="top-icon">☾</span><Bell/></div><div className="top-date">▣ &nbsp; {new Date().toLocaleDateString("en-IN",{weekday:"short",day:"2-digit",month:"short",year:"numeric"})}</div></div>
+  <Routes><Route path="/" element={<Navigate to={home(u.role)}/>}/><Route path="/dashboard" element={<Dashboard u={u}/>}/>
    <Route path="/quotations" element={<DocList u={u} type="quotation"/>}/><Route path="/invoices" element={<DocList u={u} type="invoice"/>}/>
    <Route path="/new/:type" element={<DocForm/>}/><Route path="/doc/:id" element={<DocView u={u}/>}/>
    <Route path="/enquiries" element={<Enquiries/>}/><Route path="/parties" element={<Parties/>}/><Route path="/attendance" element={<Attendance/>}/><Route path="/details/:kind" element={<Details/>}/><Route path="/wages" element={<Wages u={u}/>}/>
