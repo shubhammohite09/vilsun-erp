@@ -323,3 +323,10 @@ html.vilsun-dark .login{background:linear-gradient(135deg,#111827 0%,#182334 55%
 html.vilsun-dark .loginbox{background:#1d2939!important;border-color:#3b4658!important}
 html.vilsun-dark .loginbox h2,html.vilsun-dark .loginbox label{color:#edf2f8!important}
 html.vilsun-dark .loginbox input{background:#172233!important;color:#edf2f8!important;border-color:#46546a!important}
+
+
+/* Notification control: keep the single outline bell SVG; remove legacy pseudo-icon. */
+.bell>button{position:relative;display:grid;place-items:center}
+.bell>button:before{content:none!important;display:none!important}
+.bell>button>svg{display:block;width:21px;height:21px}
+.bell>button .badge{position:absolute;top:0;right:0;margin:0;min-width:15px;height:15px;padding:0 3px;border-radius:999px;display:grid;place-items:center;font-size:10px;line-height:15px}
