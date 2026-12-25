@@ -4,12 +4,12 @@ import{Card,Err}from'./ui.jsx';
 
 export function IndiaMart(){
  const[status,setStatus]=useState(null),[leads,setLeads]=useState([]),[filter,setFilter]=useState('all'),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[editing,setEditing]=useState(null);
- const load=async()=>{setError('');try{const[s,l]=await Promise.all([api('/indiamart/status'),api('/indiamart/leads'+(filter==='all'?'':'?status='+filter))]);setStatus(s);setLeads(l||[])}catch(e){setError(e.message)}};
+ const load=async()=>{setError('');try{const[s,l]=await Promise.all([api('/indiamart-status'),api('/indiamart-leads'+(filter==='all'?'':'?status='+filter))]);setStatus(s);setLeads(l||[])}catch(e){setError(e.message)}};
  useEffect(()=>{load()},[filter]);
  useEffect(()=>{const p=new URLSearchParams(location.search);if(p.get('connected')==='1')setNotice('Gmail connected successfully. You can now sync IndiaMART enquiries.');if(p.get('connected')==='0')setError(p.get('error')||'Google authorization failed.')},[]);
- const connect=async()=>{setBusy(true);setError('');try{const r=await api('/indiamart/connect',{method:'POST'});location.href=r.url}catch(e){setError(e.message);setBusy(false)}};
- const sync=async()=>{setBusy(true);setError('');setNotice('');try{const r=await api('/indiamart/sync',{method:'POST'});setNotice(r.msg);await load()}catch(e){setError(e.message)}finally{setBusy(false)}};
- const save=async()=>{if(!editing)return;setBusy(true);try{await api('/indiamart/leads/'+editing.id,{method:'PUT',body:editing});setEditing(null);await load()}catch(e){setError(e.message)}finally{setBusy(false)}};
+ const connect=async()=>{setBusy(true);setError('');try{const r=await api('/indiamart-connect',{method:'POST'});location.href=r.url}catch(e){setError(e.message);setBusy(false)}};
+ const sync=async()=>{setBusy(true);setError('');setNotice('');try{const r=await api('/indiamart-sync',{method:'POST'});setNotice(r.msg);await load()}catch(e){setError(e.message)}finally{setBusy(false)}};
+ const save=async()=>{if(!editing)return;setBusy(true);try{await api('/indiamart-lead-update?id='+editing.id,{method:'PUT',body:editing});setEditing(null);await load()}catch(e){setError(e.message)}finally{setBusy(false)}};
  return <><div className="ph"><div><h1>IndiaMART Leads</h1><p className="muted">Import buyer enquiries from your connected Gmail inbox and manage follow-ups.</p></div><div className="row"><button className="btn ghost" disabled={busy} onClick={load}>Refresh</button><button className="btn" disabled={busy||!status?.connected} onClick={sync}>{busy?'Working…':'Sync Gmail leads'}</button></div></div>
   <Err e={error}/>{notice&&<p className="tag good">{notice}</p>}
   <Card t="Gmail connection" right={<span className={'tag '+(status?.connected?'good':'warn')}>{status?.connected?'Connected':'Not connected'}</span>}>
