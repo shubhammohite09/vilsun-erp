@@ -258,6 +258,7 @@ app.get('/api/enquiries',auth(...ACC),wrap(async(q,s)=>s.json((await db.query('S
 app.put('/api/enquiries/:id',auth(...ACC),wrap(async(q,s)=>{if(!['new','contacted','closed'].includes(q.body.status))fail('Invalid status');await db.query('UPDATE enquiries SET status=? WHERE id=?',[q.body.status,q.params.id]);s.json({ok:1,msg:`Enquiry marked as ${q.body.status}.`})}));
 
 require('./features')(app,{db,auth,wrap,fail,today,GST,DATE,remember});
+require('./indiamart')(app,{db,auth,wrap});
 require('./iris')(app,{auth,wrap});
 
 module.exports=app;
