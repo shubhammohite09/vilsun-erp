@@ -330,3 +330,40 @@ html.vilsun-dark .loginbox input{background:#172233!important;color:#edf2f8!impo
 .bell>button:before{content:none!important;display:none!important}
 .bell>button>svg{display:block;width:21px;height:21px}
 .bell>button .badge{position:absolute;top:0;right:0;margin:0;min-width:15px;height:15px;padding:0 3px;border-radius:999px;display:grid;place-items:center;font-size:10px;line-height:15px}
+
+
+/* Dark-mode chat: keep the room list, message history and composer readable. */
+html.vilsun-dark .chat{
+  background:#1d2939!important;
+  color:#e8edf5!important;
+  border-color:#354154!important;
+}
+html.vilsun-dark .chat>aside{
+  background:#172233!important;
+  border-color:#354154!important;
+}
+html.vilsun-dark .chat h4{color:#9eacc0!important}
+html.vilsun-dark .croom{color:#e8edf5!important}
+html.vilsun-dark .croom b{color:#edf2f8!important}
+html.vilsun-dark .croom small{color:#aab4c3!important}
+html.vilsun-dark .croom:hover{background:#263449!important}
+html.vilsun-dark .croom.on{background:#3a3440!important;color:#fff!important}
+html.vilsun-dark .room{background:#1d2939!important;color:#e8edf5!important}
+html.vilsun-dark .room>header{background:#1d2939!important;border-color:#354154!important}
+html.vilsun-dark .room>header b{color:#f3f6fb!important}
+html.vilsun-dark .room>header small{color:#aab4c3!important}
+html.vilsun-dark .msgs{background:#111c2b!important}
+html.vilsun-dark .daysep{background:#263449!important;color:#c1ccda!important}
+html.vilsun-dark .msg{background:#263449!important;color:#edf2f8!important;box-shadow:0 1px 3px #0005}
+html.vilsun-dark .msg.mine{background:#49303b!important;color:#fff!important}
+html.vilsun-dark .msg p,html.vilsun-dark .msg .who{color:inherit!important}
+html.vilsun-dark .quote{background:#172233!important;color:#dce5f2!important;border-color:#d45a70!important}
+html.vilsun-dark .meta-line{color:#aab4c3!important}
+html.vilsun-dark .meta-line .seen{color:#83b8ff!important}
+html.vilsun-dark .mact button{color:#c1ccda!important}
+html.vilsun-dark .compose{background:#1d2939!important;border-color:#354154!important}
+html.vilsun-dark .compose>button[type=button]{background:#263449!important;color:#e8edf5!important;border-color:#46546a!important}
+html.vilsun-dark .compose-info{background:#302b35!important;color:#f0e5eb!important}
+html.vilsun-dark .emoji{background:#1d2939!important;border-color:#354154!important}
+html.vilsun-dark .emoji button{color:#e8edf5!important}
+html.vilsun-dark .empty{background:#1d2939!important;color:#aab4c3!important}
