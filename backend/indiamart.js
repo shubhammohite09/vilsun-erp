@@ -23,13 +23,13 @@ module.exports = function registerIndiaMart(app, { db, auth, wrap }) {
   const fail = (message, status = 400) => { const e = new Error(message); e.status = status; throw e; };
   const safeRedirect = (ok, error) => '/indiamart?' + (ok ? 'connected=1' : 'connected=0&error=' + encodeURIComponent(error || 'Google authorization failed'));
 
-  app.get('/api/indiamart/status', auth('admin','accounts'), wrap(async (req, res) => {
+  app.get('/api/indiamart-status', auth('admin','accounts'), wrap(async (req, res) => {
     const row = await one("SELECT gmail_email, updated_at FROM indiamart_integrations WHERE integration_key='primary'");
     res.json({ configured: configured(), connected: !!row, email: row?.gmail_email || null, connected_at: row?.updated_at || null,
       missing: ['GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','GOOGLE_REDIRECT_URI','INDIAMART_TOKEN_ENCRYPTION_KEY'].filter(k => !process.env[k]) });
   }));
 
-  app.post('/api/indiamart/connect', auth('admin'), wrap(async (req, res) => {
+  app.post('/api/indiamart-connect', auth('admin'), wrap(async (req, res) => {
     if (!configured()) fail('IndiaMART integration setup is incomplete. Add the four Google OAuth and encryption environment variables in Vercel.');
     const state = jwt.sign({ purpose: 'indiamart-gmail', uid: req.user.id }, process.env.JWT_SECRET, { expiresIn: '10m' });
     const params = new URLSearchParams({
@@ -41,7 +41,7 @@ module.exports = function registerIndiaMart(app, { db, auth, wrap }) {
   }));
 
   // Google redirects here after consent. The signed, short-lived state protects this public callback.
-  app.get('/api/indiamart/oauth/callback', wrap(async (req, res) => {
+  app.get('/api/indiamart-oauth-callback', wrap(async (req, res) => {
     try {
       if (req.query.error) throw new Error('Google authorization was cancelled or denied.');
       const state = jwt.verify(String(req.query.state || ''), process.env.JWT_SECRET);
@@ -110,7 +110,7 @@ module.exports = function registerIndiaMart(app, { db, auth, wrap }) {
       email_snippet: text(body, 1800), enquiry_date: message.internalDate ? new Date(Number(message.internalDate)).toISOString() : new Date().toISOString() };
   };
 
-  app.post('/api/indiamart/sync', auth('admin','accounts'), wrap(async (req, res) => {
+  app.post('/api/indiamart-sync', auth('admin','accounts'), wrap(async (req, res) => {
     const integration = await one("SELECT gmail_email,refresh_token_enc FROM indiamart_integrations WHERE integration_key='primary'");
     if (!integration) fail('Connect the IndiaMART Gmail account first.');
     const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
@@ -145,19 +145,19 @@ module.exports = function registerIndiaMart(app, { db, auth, wrap }) {
     res.json({ ok: true, scanned, imported, email: integration.gmail_email, msg: imported + ' new IndiaMART lead(s) imported. ' + (scanned - imported) + ' existing or skipped message(s).' });
   }));
 
-  app.get('/api/indiamart/leads', auth('admin','accounts'), wrap(async (req, res) => {
+  app.get('/api/indiamart-leads', auth('admin','accounts'), wrap(async (req, res) => {
     const status = ['new','contacted','quoted','converted','closed'].includes(req.query.status) ? req.query.status : null;
     const rows = await q(`SELECT id,source_message_id,enquiry_date,buyer_name,company,phone,email,product,quantity,location,subject,status,follow_up_date,notes,created_at
       FROM indiamart_leads WHERE ($1::text IS NULL OR status=$1) ORDER BY enquiry_date DESC,id DESC LIMIT 300`, [status]);
     res.json(rows);
   }));
-  app.put('/api/indiamart/leads/:id', auth('admin','accounts'), wrap(async (req, res) => {
+  app.put('/api/indiamart-lead-update', auth('admin','accounts'), wrap(async (req, res) => {
     const b = req.body || {}, status = ['new','contacted','quoted','converted','closed'].includes(b.status) ? b.status : null;
     if (!status) fail('Choose a valid lead status.');
     const follow = b.follow_up_date || null;
     if (follow && !/^\d{4}-\d{2}-\d{2}$/.test(follow)) fail('Enter a valid follow-up date.');
     const result = await db.pool.query(`UPDATE indiamart_leads SET status=$1,follow_up_date=$2,notes=$3,updated_at=NOW()
-      WHERE id=$4 RETURNING id`, [status,follow,text(b.notes,2000),+req.params.id || 0]);
+      WHERE id=$4 RETURNING id`, [status,follow,text(b.notes,2000),+req.query.id || 0]);
     if (!result.rowCount) fail('Lead not found.',404);
     res.json({ ok: true, msg: 'IndiaMART lead updated.' });
   }));
